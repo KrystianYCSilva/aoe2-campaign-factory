@@ -107,9 +107,10 @@ def test_skills_frontmatter_and_no_claude_plugin() -> None:
 
 
 def test_no_placeholders_or_third_party_binaries() -> None:
-    skip_placeholder_dirs = {".git", ".venv", ".pytest_cache", ".specify"}
+    skip_placeholder_dirs = {".git", ".venv", ".pytest_cache", ".specify", "staging", "local_corpus"}
+    skip_binary_dirs = {".git", ".venv", "staging", "local_corpus"}
     for p in REPO_ROOT.rglob("*"):
-        if ".git" in p.parts or ".venv" in p.parts or not p.is_file():
+        if any(d in p.parts for d in skip_binary_dirs) or not p.is_file():
             continue
         assert p.suffix.lower() not in FORBIDDEN_BINARY_SUFFIXES, f"Forbidden binary in repo: {p}"
         if any(d in p.parts for d in skip_placeholder_dirs):

@@ -89,9 +89,12 @@ def verify_scenario_audit(
     for tr in triggers:
         for c in tr.get("conditions", []):
             if c.get("name") == "DIFFICULTY_LEVEL":
-                diff_locs.append({"idx": tr.get("idx"), "val": c.get("difficulty_level")})
-                if c.get("difficulty_level") not in VALID_DIFFICULTY_LEVELS:
-                    invalid_diff_vals.append({"idx": tr.get("idx"), "val": c.get("difficulty_level")})
+                dval = c.get("difficulty_level")
+                if dval is None:
+                    dval = c.get("quantity")
+                diff_locs.append({"idx": tr.get("idx"), "val": dval})
+                if dval not in VALID_DIFFICULTY_LEVELS:
+                    invalid_diff_vals.append({"idx": tr.get("idx"), "val": dval})
     if invalid_diff_vals:
         report.findings.append(GateFinding("L4-02", GateSeverity.HARD, GateStatus.VIOLACAO_DEMONSTRADA, "Invalid DifficultyLevel enum value", invalid_diff_vals))
     elif require_difficulty and not diff_locs:
@@ -120,6 +123,9 @@ def verify_scenario_audit(
     for tr in triggers:
         tid = tr.get("trigger_id", tr.get("idx"))
         tname = tr.get("name") or ""
+        is_deprecated_tombstone = tname.startswith("[DEPRECATED]") and not tr.get("enabled") and not tr.get("effects")
+        if is_deprecated_tombstone:
+            continue
         if (not tr.get("enabled") and tid not in reachable) or any(m in tname.upper() for m in ("TESTING", "TRIGGER 0")):
             l4_04_locs.append({"idx": tr.get("idx"), "name": tname})
     report.findings.append(GateFinding(

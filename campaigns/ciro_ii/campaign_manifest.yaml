@@ -59,6 +59,42 @@ scenarios:
         ai_pop_cap: 175
     object_budget:
       max_total_objects: 11000
+    players:
+      - slot: 1
+        name: "Ciro II (Pérsis)"
+        civilization: "ACHAEMENIDS-CIV"
+        role: human
+        diplomacy_with_p1: ally
+      - slot: 2
+        name: "Astíages (Média)"
+        civilization: "PERSIANS-CIV"
+        role: primary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 3
+        name: "Hárpago (Nobreza Meda)"
+        civilization: "ACHAEMENIDS-CIV"
+        role: ally
+        diplomacy_with_p1: neutral
+        notes: "Deserta para P1 após marco militar nos passos dos Zagros."
+      - slot: 4
+        name: "Tribos Elamitas de Susiana"
+        civilization: "SARACENS-CIV"
+        architecture_set: "ACHAEMENIDS"
+        role: local_town
+        diplomacy_with_p1: neutral
+      - slot: 5
+        name: "Clãs dos Montes Zagros"
+        civilization: "PERSIANS-CIV"
+        role: neutral_tribe
+        diplomacy_with_p1: neutral
+      - slot: 6
+        name: "Mercadores de Pasárgada"
+        civilization: "ACHAEMENIDS-CIV"
+        role: local_town
+        diplomacy_with_p1: ally
+    ruins_and_landmarks:
+      - "Ruínas elamitas nos contrafortes de Anshan"
+      - "Altares de fogo antigos e atalaias nos passos dos Zagros"
 
   - scenario_id: ciro_02_sardis
     order: 2
@@ -109,6 +145,40 @@ scenarios:
         ai_pop_cap: 180
     object_budget:
       max_total_objects: 9500
+    players:
+      - slot: 1
+        name: "Ciro II (Pérsis)"
+        civilization: "ACHAEMENIDS-CIV"
+        role: human
+        diplomacy_with_p1: ally
+      - slot: 2
+        name: "Rei Creso (Lídia)"
+        civilization: "BYZANTINES-CIV"
+        role: primary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 3
+        name: "Cidades Jônicas"
+        civilization: "ATHENIANS-CIV"
+        role: secondary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 4
+        name: "Vilas da Frígia"
+        civilization: "ARMENIANS-CIV"
+        role: local_town
+        diplomacy_with_p1: neutral
+      - slot: 5
+        name: "Mercenários Egípcios"
+        civilization: "SARACENS-CIV"
+        role: secondary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 6
+        name: "Pastores da Capadócia"
+        civilization: "GEORGIANS-CIV"
+        role: neutral_tribe
+        diplomacy_with_p1: neutral
+    ruins_and_landmarks:
+      - "Ruínas hititas no vale do Hermo"
+      - "Túmulos reais lídios (Bin Tepe) e encosta da acrópole de Sárdis"
 
   - scenario_id: ciro_03_oxo
     order: 3
@@ -159,6 +229,42 @@ scenarios:
         ai_pop_cap: 180
     object_budget:
       max_total_objects: 10500
+    players:
+      - slot: 1
+        name: "Ciro II (Pérsis)"
+        civilization: "ACHAEMENIDS-CIV"
+        role: human
+        diplomacy_with_p1: ally
+      - slot: 2
+        name: "Sátrapa de Bactra"
+        civilization: "PURU-CIV"
+        role: primary_enemy
+        diplomacy_with_p1: enemy
+        notes: "Mix arquitetônico indo-iraniano com cidadelas e ruínas antigas."
+      - slot: 3
+        name: "Sátrapa de Maracanda"
+        civilization: "HINDUSTANIS-CIV"
+        role: secondary_enemy
+        diplomacy_with_p1: enemy
+        notes: "Pode ser submetida por tributo ou cerco; arquitetura mista com ruínas."
+      - slot: 4
+        name: "Incursores Sakas"
+        civilization: "CUMANS-CIV"
+        role: secondary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 5
+        name: "Oásis e Mercadores de Margiana"
+        civilization: "PERSIANS-CIV"
+        role: local_town
+        diplomacy_with_p1: neutral
+      - slot: 6
+        name: "Tribos Montanhesas da Sogdiana"
+        civilization: "TATARS-CIV"
+        role: neutral_tribe
+        diplomacy_with_p1: neutral
+    ruins_and_landmarks:
+      - "Ruínas da civilização do Oxo (BMAC) integradas às muralhas de Bactra e Maracanda"
+      - "Mix arquitetônico Puru/Hindustanis/Aquemênida nos entrepostos da Rota da Seda"
 
   - scenario_id: ciro_04_babilonia
     order: 4
@@ -209,6 +315,38 @@ scenarios:
         ai_pop_cap: 190
     object_budget:
       max_total_objects: 11500
+    players:
+      - slot: 1
+        name: "Ciro II (Pérsis)"
+        civilization: "ACHAEMENIDS-CIV"
+        role: human
+        diplomacy_with_p1: ally
+      - slot: 2
+        name: "Império Neobabilônico (Nabonido & Belsazar)"
+        civilization: "SARACENS-CIV"
+        architecture_set: "ACHAEMENIDS"
+        role: primary_enemy
+        diplomacy_with_p1: enemy
+        notes: "Stats Saracens com arquitetura Aquemênida para fidelidade mesopotâmica."
+      - slot: 3
+        name: "Guarnição de Ópis & Comportas"
+        civilization: "SARACENS-CIV"
+        architecture_set: "ACHAEMENIDS"
+        role: secondary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 4
+        name: "Templos e Bairros da Babilônia"
+        civilization: "ACHAEMENIDS-CIV"
+        role: local_town
+        diplomacy_with_p1: neutral
+      - slot: 5
+        name: "Tribos Caldeias do Baixo Eufrates"
+        civilization: "SARACENS-CIV"
+        role: neutral_tribe
+        diplomacy_with_p1: neutral
+    ruins_and_landmarks:
+      - "Zigurates antigos, Portas de Ishtar e canais murados do Eufrates"
+      - "Bairros ribeirinhos com arquitetura mista e ruínas sumérias"
 
   - scenario_id: ciro_05_jaxartes
     order: 5
@@ -259,3 +397,37 @@ scenarios:
         ai_pop_cap: 200
     object_budget:
       max_total_objects: 9500
+    players:
+      - slot: 1
+        name: "Ciro II (Pérsis)"
+        civilization: "ACHAEMENIDS-CIV"
+        role: human
+        diplomacy_with_p1: ally
+      - slot: 2
+        name: "Rainha Tômiris (Masságetas)"
+        civilization: "CUMANS-CIV"
+        role: primary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 3
+        name: "Vanguarda de Espargapises"
+        civilization: "TATARS-CIV"
+        role: secondary_enemy
+        diplomacy_with_p1: enemy
+      - slot: 4
+        name: "Guarnição de Cirópolis"
+        civilization: "ACHAEMENIDS-CIV"
+        role: ally
+        diplomacy_with_p1: ally
+      - slot: 5
+        name: "Clãs da Estepe do Araxes"
+        civilization: "MONGOLS-CIV"
+        role: neutral_tribe
+        diplomacy_with_p1: neutral
+      - slot: 6
+        name: "Caravanas do Syr Dária"
+        civilization: "PERSIANS-CIV"
+        role: local_town
+        diplomacy_with_p1: neutral
+    ruins_and_landmarks:
+      - "Kurgans antigos da estepe e ruínas de entrepostos sakanos"
+      - "Vaus pedregosos e pontes de madeira ao longo do Jaxartes"

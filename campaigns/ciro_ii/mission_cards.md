@@ -15,6 +15,7 @@
 - **Condição de Falha Legível:** Queda do TC/cidadela de Anshan ou morte de Ciro II (`dependency_guard` `L4-11`).
 - **Recompensa Narrativa:** Ecbatana cai e o Estandarte Aquemênida substitui a coroa meda.
 - **Fronteira Lógica:** Triggers = deserção de Hárpago, captura dos passos, vitória/derrota; `.per` = economia e ondas medas via `#load-if-defined DIFFICULTY-*` + `(event-detected)`; XS = contador de vilas/passos controlados.
+- **Elenco e Ruínas:** P1 Ciro (`ACHAEMENIDS-CIV`), P2 Astíages (`PERSIANS-CIV`), P3 Hárpago (`ACHAEMENIDS-CIV`), P4 Susiana/Elam (`SARACENS-CIV` / `architecture_set: ACHAEMENIDS`), P5 Tribos dos Zagros (`PERSIANS-CIV`), P6 Pasárgada (`ACHAEMENIDS-CIV`). Ruínas elamitas e altares de fogo antigos ao longo dos passos.
 
 ---
 
@@ -25,6 +26,7 @@
 - **Ritmo por Dificuldade:** `STANDARD` (`420s`, `0.8x`, `110`) | `MODERATE` (`300s`, `1.0x`, `140`) | `HARD` (`210s`, `1.3x`, `180`).
 - **Condição de Falha Legível:** Morte de Ciro II ou perda total do acampamento persa antes da tomada da base avançada.
 - **Recompensa Narrativa:** Sárdis capitula; o ouro lídio financia a expansão imperial.
+- **Elenco e Ruínas:** P1 Ciro (`ACHAEMENIDS-CIV`), P2 Creso/Lídia (`BYZANTINES-CIV`), P3 Cidades Jônicas (`ATHENIANS-CIV`), P4 Vilas Frígias (`ARMENIANS-CIV`), P5 Mercenários Egípcios (`SARACENS-CIV`), P6 Pastores da Capadócia (`GEORGIANS-CIV`). Ruínas hititas e túmulos reais lídios no vale do Hermo.
 
 ---
 
@@ -35,6 +37,7 @@
 - **Ritmo por Dificuldade:** `STANDARD` (`540s`, `0.75x`, `100`) | `MODERATE` (`400s`, `1.0x`, `135`) | `HARD` (`300s`, `1.4x`, `180`).
 - **Condição de Falha Legível:** Morte de Ciro II ou destruição de Cirópolis após sua fundação.
 - **Recompensa Narrativa:** Fronteira oriental estabilizada para a marcha sobre a Babilônia.
+- **Elenco e Ruínas:** P1 Ciro (`ACHAEMENIDS-CIV`), P2 Sátrapa de Bactra (`PURU-CIV`), P3 Sátrapa de Maracanda (`HINDUSTANIS-CIV`), P4 Nômades Sakas (`CUMANS-CIV`), P5 Oásis de Margiana (`PERSIANS-CIV`), P6 Tribos Sogdianas (`TATARS-CIV`). Mix arquitetônico indo-iraniano com ruínas antigas da BMAC e cidadelas em colinas.
 
 ---
 
@@ -45,6 +48,7 @@
 - **Ritmo por Dificuldade:** `STANDARD` (`450s`, `0.8x`, `120`) | `MODERATE` (`330s`, `1.0x`, `150`) | `HARD` (`240s`, `1.35x`, `190`).
 - **Condição de Falha Legível:** Morte de Ciro II ou perda da base de sítio em Ópis.
 - **Recompensa Narrativa:** Proclamação do Cilindro de Ciro e libertação dos templos e povos cativos.
+- **Elenco e Ruínas:** P1 Ciro (`ACHAEMENIDS-CIV`), P2 Nabonido/Belsazar (`SARACENS-CIV`, `architecture_set: ACHAEMENIDS`), P3 Guarnição de Ópis & Comportas (`SARACENS-CIV`, `architecture_set: ACHAEMENIDS`), P4 Bairros/Templos da Babilônia (`ACHAEMENIDS-CIV`), P5 Tribos Caldeias (`SARACENS-CIV`). Zigurates, jardins suspensos em ruínas antigas e canais murados.
 
 ---
 
@@ -55,3 +59,4 @@
 - **Ritmo por Dificuldade:** `STANDARD` (`480s`, `0.8x`, `120`) | `MODERATE` (`360s`, `1.0x`, `155`) | `HARD` (`260s`, `1.4x`, `200`).
 - **Condição de Falha Legível:** Derrota total do exército persa ou morte de Ciro antes do clímax narrativo final.
 - **Recompensa Narrativa:** Epílogo histórico sobre o legado de Ciro II e a consolidação do Império Aquemênida.
+- **Elenco e Ruínas:** P1 Ciro (`ACHAEMENIDS-CIV`), P2 Tômiris (`CUMANS-CIV`), P3 Vanguarda de Espargapises (`TATARS-CIV`), P4 Guarnição de Cirópolis (`ACHAEMENIDS-CIV`), P5 Clãs da Estepe (`MONGOLS-CIV`), P6 Caravanas do Syr Dária (`PERSIANS-CIV`). Kurgans antigos, ruínas de entrepostos e vaus pedregosos.

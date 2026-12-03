@@ -36,11 +36,17 @@ biome_anchors:
 | **Ciro II (Pérsis / Anshan)** | Jogador (P1) | `ACHAEMENIDS-CIV` | 1, 2, 3, 4, 5 |
 | **Império Medo (Astíages)** | Antagonista | `PERSIANS-CIV` (ou `ACHAEMENIDS-CIV` com cor/IA própria) | 1 |
 | **Nobreza Meda Dissidente (Hárpago)** | Aliado condicional | `ACHAEMENIDS-CIV` | 1 |
+| **Tribos Elamitas, Zagros e Pasárgada** | Vilas locais / Tribos (IA) | `SARACENS-CIV` (`architecture_set: ACHAEMENIDS`) / `PERSIANS-CIV` | 1 |
 | **Reino da Lídia (Creso)** | Antagonista | `BYZANTINES-CIV` / `ATHENIANS-CIV` (falange + cavalaria pesada) | 2 |
-| **Cidades Jônicas / Mercenários Gregos** | Antagonista / Opcional | `ATHENIANS-CIV` | 2 |
-| **Sátrapas de Bactra & Maracanda** | Rivais / Vassalos | `PERSIANS-CIV` / `MACEDONIANS-CIV` | 3 |
-| **Tribos Saka / Masságetas (Tômiris)** | Antagonista nômade | `CUMANS-CIV` / `TATARS-CIV` | 3, 5 |
-| **Império Neobabilônico (Nabonido / Belsazar)** | Antagonista | `SARACENS-CIV` / `PERSIANS-CIV` | 4 |
+| **Cidades Jônicas, Frígios & Mercenários** | Secundários / Vilas locais | `ATHENIANS-CIV` / `ARMENIANS-CIV` / `SARACENS-CIV` | 2 |
+| **Sátrapas de Bactra & Maracanda** | Rivais / Vassalos (mix arquitetônico + ruínas) | `PURU-CIV` (Bactra) / `HINDUSTANIS-CIV` (Maracanda) | 3 |
+| **Oásis de Margiana & Tribos Sogdianas** | Vilas locais / Tribos (IA) | `PERSIANS-CIV` / `TATARS-CIV` | 3 |
+| **Tribos Saka / Masságetas (Tômiris & Espargapises)** | Antagonista nômade | `CUMANS-CIV` / `TATARS-CIV` | 3, 5 |
+| **Império Neobabilônico (Nabonido / Belsazar)** | Antagonista | `SARACENS-CIV` com `architecture_set: ACHAEMENIDS` | 4 |
+| **Templos/Bairros da Babilônia & Caldeus** | Locais / Tribos (IA) | `ACHAEMENIDS-CIV` / `SARACENS-CIV` | 4 |
+| **Clãs da Estepe & Caravanas do Syr Dária** | Tribos / Locais (IA) | `MONGOLS-CIV` / `PERSIANS-CIV` | 5 |
+
+> **Nota Estética e Arquitetônica:** O Império Neobabilônico usa `SARACENS-CIV` pelo perfil militar/tecnológico, mas sobrescreve o conjunto visual para **`architecture_set: ACHAEMENIDS`** para preservar a coerência histórica do Antigo Oriente Próximo. Em Bactria e Maracanda, combina-se **`PURU-CIV` / `HINDUSTANIS-CIV`** com **ruínas antigas e marcos arquitetônicos mistos**, além de players IA secundários (vilas locais, oásis, tribos e caravanas) para riqueza visual e tática.
 
 ---
 
