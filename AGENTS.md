@@ -4,7 +4,7 @@ Purpose: Dual-track Age of Empires II: DE campaign generation and transactional 
 
 ## T0 Read Order
 1. `AGENTS.md` (this file)
-2. `constitution.md` (locked stack, engine truths, ADRs 01–10, HARD/SOFT gates)
+2. `.specify/memory/constitution.md` (locked stack, engine truths, ADRs 01–10, HARD/SOFT gates)
 3. `MEMORY.md` (current state and next milestone)
 4. `.context/ai-assistant-guide.md` and `.context/**` (load JIT by task)
 

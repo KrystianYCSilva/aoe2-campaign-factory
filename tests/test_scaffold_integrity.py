@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import jsonschema
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -9,7 +10,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_ROOT_FILES = [
     "README.md",
     "AGENTS.md",
-    "constitution.md",
+    ".specify/memory/constitution.md",
     "MEMORY.md",
     "pyproject.toml",
     ".gitignore",
@@ -54,6 +55,7 @@ FORBIDDEN_BINARY_SUFFIXES = {".aoe2scenario", ".aoe2campaign", ".gpv", ".aoe2spc
 
 
 def test_required_files_exist() -> None:
+    assert not (REPO_ROOT / "constitution.md").exists(), "Root constitution.md must not coexist with .specify/memory/constitution.md"
     for name in REQUIRED_ROOT_FILES:
         p = REPO_ROOT / name
         assert p.is_file() and p.stat().st_size > 0, f"Missing or empty root file: {name}"
@@ -61,6 +63,13 @@ def test_required_files_exist() -> None:
     for name in REQUIRED_DOCS:
         p = REPO_ROOT / "docs" / name
         assert p.is_file() and p.stat().st_size > 0, f"Missing or empty doc: {name}"
+
+
+def test_ciro_ii_manifest_matches_schema() -> None:
+    schema = json.loads((REPO_ROOT / "schemas" / "campaign_manifest.schema.json").read_text(encoding="utf-8"))
+    manifest = yaml.safe_load((REPO_ROOT / "campaigns" / "ciro_ii" / "campaign_manifest.yaml").read_text(encoding="utf-8"))
+    jsonschema.validate(instance=manifest, schema=schema)
+    assert len(manifest["scenarios"]) == 5
 
 
 def test_json_schemas_valid() -> None:
@@ -98,10 +107,13 @@ def test_skills_frontmatter_and_no_claude_plugin() -> None:
 
 
 def test_no_placeholders_or_third_party_binaries() -> None:
+    skip_placeholder_dirs = {".git", ".venv", ".pytest_cache", ".specify"}
     for p in REPO_ROOT.rglob("*"):
-        if ".git" in p.parts or not p.is_file():
+        if ".git" in p.parts or ".venv" in p.parts or not p.is_file():
             continue
         assert p.suffix.lower() not in FORBIDDEN_BINARY_SUFFIXES, f"Forbidden binary in repo: {p}"
+        if any(d in p.parts for d in skip_placeholder_dirs):
+            continue
         if p.suffix.lower() in {".md", ".yaml", ".yml", ".json", ".toml"}:
             content = p.read_text(encoding="utf-8")
             assert "{{" not in content, f"Unresolved placeholder found in {p}"

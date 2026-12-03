@@ -1,0 +1,32 @@
+{
+  "asp_version": "0.9.1",
+  "default_scenario_version": "1.59",
+  "enums": {
+    "DifficultyLevel": {
+      "EASIEST": 4,
+      "STANDARD": 3,
+      "MODERATE": 2,
+      "HARD": 1,
+      "HARDEST": 0,
+      "EXTREME": -1
+    },
+    "TerrainId_count": 131,
+    "ConditionId_count": 41,
+    "EffectId_count": 103,
+    "ConditionId_key": {
+      "TIMER": 10,
+      "DIFFICULTY_LEVEL": 19
+    },
+    "EffectId_key": {
+      "ACTIVATE_TRIGGER": 8,
+      "DEACTIVATE_TRIGGER": 9,
+      "DECLARE_VICTORY": 13,
+      "CHANGE_OBJECT_SPEED": 33
+    },
+    "OtherInfo_key": {
+      "CLIFF_DEFAULT_1": 264,
+      "ROCK_2": 1323,
+      "TREE_OAK": 349
+    }
+  }
+}
