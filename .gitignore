@@ -1,0 +1,29 @@
+# Python & virtualenvs
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & IDE
+.env
+.env.*
+.idea/
+.vscode/
+*.log
+
+# Staging, local third-party corpus & generated binaries (ADR-10)
+staging/
+local_corpus/
+*.aoe2scenario
+*.aoe2campaign
+*.aoe2campaign.gpv
+*.aoe2spcampaign
+*.npz
+
+# Allow future authorized synthetic test fixtures only
+!tests/fixtures_synthetic/**

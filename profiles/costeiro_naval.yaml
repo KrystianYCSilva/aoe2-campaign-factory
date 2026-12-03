@@ -1,0 +1,17 @@
+profile_id: costeiro_naval
+reference_baselines:
+  - A1_Tariq1
+elevation:
+  min: 0
+  max: 4
+  elev_0_pct_soft: [75.0, 95.0]
+layer:
+  coverage_pct_soft: [10.0, 35.0]
+gaia:
+  density_per_tile_soft: [0.08, 0.18]
+  max_blocker_count_hard: 0
+  water_tree_buffer_tiles: 4.25
+navigation:
+  corridor_width_tiles: [8, 12]
+  city_pad_tiles: [20, 18]
+  water_land_step_max_hard: 0

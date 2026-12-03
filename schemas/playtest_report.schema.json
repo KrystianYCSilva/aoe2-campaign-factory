@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aoe2-campaign-factory.local/schemas/playtest_report.schema.json",
+  "title": "Human Playtest Report (v0.2)",
+  "type": "object",
+  "required": ["schema_version", "scenario_id", "build_hash", "game_build", "difficulty", "scores", "beat_findings"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.2" },
+    "scenario_id": { "type": "string" },
+    "build_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "game_build": { "type": "string" },
+    "difficulty": {
+      "type": "string",
+      "enum": ["EASIEST", "STANDARD", "MODERATE", "HARD", "HARDEST", "EXTREME"]
+    },
+    "duration_minutes": { "type": "number", "minimum": 1 },
+    "scores": {
+      "type": "object",
+      "required": ["fun", "clarity", "pacing", "fairness", "immersion"],
+      "properties": {
+        "fun": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "clarity": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "pacing": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "fairness": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "immersion": { "type": "integer", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "quit_impulse_moment": { "type": "string" },
+    "xschatdata_log": { "type": "array", "items": { "type": "string" } },
+    "beat_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["beat_id", "observation", "action_for_e2"],
+        "properties": {
+          "beat_id": { "type": "string" },
+          "observation": { "type": "string" },
+          "action_for_e2": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aoe2-campaign-factory"
+version = "0.1.0"
+description = "Dual-track Age of Empires II: DE campaign generation and transactional repair pipeline (v0.2)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Primary parser for DE:1.59/5.0 (and qualified 1.53-1.58 reads).
+    # Legacy DE:1.54/trigger 3.9 (e.g. Cyrus) MUST run in a separate isolated AoE2ScenarioParser==0.3.5 venv.
+    "AoE2ScenarioParser==0.9.1",
+    "PyYAML>=6.0",
+    "numpy>=2.0",
+    "jsonschema>=4.23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

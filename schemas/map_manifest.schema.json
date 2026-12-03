@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aoe2-campaign-factory.local/schemas/map_manifest.schema.json",
+  "title": "Base Map Manifest (v0.2)",
+  "type": "object",
+  "required": ["schema_version", "scenario_id", "width", "height", "biome_profile", "npz_path", "seeds", "l3_metrics"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.2" },
+    "scenario_id": { "type": "string", "minLength": 1 },
+    "width": { "type": "integer", "minimum": 120, "maximum": 480 },
+    "height": { "type": "integer", "minimum": 120, "maximum": 480 },
+    "biome_profile": { "type": "string" },
+    "npz_path": { "type": "string" },
+    "preview_scenario_path": { "type": "string" },
+    "seeds": {
+      "type": "object",
+      "required": ["seed_relief", "seed_hydro", "seed_biome", "seed_groves"],
+      "properties": {
+        "seed_relief": { "type": "integer" },
+        "seed_hydro": { "type": "integer" },
+        "seed_biome": { "type": "integer" },
+        "seed_groves": { "type": "integer" }
+      }
+    },
+    "l3_metrics": {
+      "type": "object",
+      "required": ["water_land_steps_bad", "bfs_connected", "layer_coverage_pct", "elev_0_pct", "gaia_count"],
+      "properties": {
+        "water_land_steps_bad": { "type": "integer", "minimum": 0 },
+        "bfs_connected": { "type": "boolean" },
+        "layer_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "elev_0_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "gaia_count": { "type": "integer", "minimum": 0 },
+        "blocker_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

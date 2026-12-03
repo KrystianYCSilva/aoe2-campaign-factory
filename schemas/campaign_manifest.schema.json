@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aoe2-campaign-factory.local/schemas/campaign_manifest.schema.json",
+  "title": "Campaign Manifest (v0.2)",
+  "type": "object",
+  "required": ["schema_version", "campaign_id", "title", "target_format", "scenarios"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.2" },
+    "campaign_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "target_format": {
+      "type": "object",
+      "required": ["scenario_version", "trigger_version"],
+      "properties": {
+        "scenario_version": { "type": "string", "const": "1.59" },
+        "trigger_version": { "type": "number", "const": 5.0 }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["scenario_id", "order", "title", "map_size", "biome_profile", "mission_card", "beat_graph", "difficulty_matrix", "object_budget"],
+        "properties": {
+          "scenario_id": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "map_size": {
+            "type": "integer",
+            "enum": [120, 144, 168, 200, 220, 240, 480]
+          },
+          "scale_480_justification": { "type": "string" },
+          "biome_profile": {
+            "type": "string",
+            "enum": ["planicie_estepe", "montanha_passo", "vale_fluvial_oasis", "cerco_urbano", "costeiro_naval"]
+          },
+          "mission_card": {
+            "type": "object",
+            "required": ["hook", "core_mechanic", "tension_curve", "failure_condition", "narrative_reward"],
+            "properties": {
+              "hook": { "type": "string" },
+              "core_mechanic": { "type": "string" },
+              "tension_curve": { "type": "string" },
+              "failure_condition": { "type": "string" },
+              "narrative_reward": { "type": "string" }
+            }
+          },
+          "beat_graph": {
+            "type": "object",
+            "required": ["beats"],
+            "properties": {
+              "beats": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["beat_id", "role", "runtime", "next_beats"],
+                  "properties": {
+                    "beat_id": { "type": "string" },
+                    "role": { "type": "string", "enum": ["opening", "progress", "optional", "victory", "defeat", "dependency_guard"] },
+                    "runtime": { "type": "string", "enum": ["trigger", "per", "xs"] },
+                    "next_beats": { "type": "array", "items": { "type": "string" } },
+                    "protected_entities": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "difficulty_matrix": {
+            "type": "object",
+            "required": ["STANDARD", "MODERATE", "HARD"],
+            "propertyNames": {
+              "enum": ["EASIEST", "STANDARD", "MODERATE", "HARD", "HARDEST", "EXTREME"]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": ["first_attack_sec", "wave_size_scale", "ai_pop_cap"],
+              "properties": {
+                "first_attack_sec": { "type": "integer", "minimum": 0 },
+                "wave_size_scale": { "type": "number", "minimum": 0.1 },
+                "ai_pop_cap": { "type": "integer", "minimum": 0, "maximum": 500 }
+              }
+            }
+          },
+          "object_budget": {
+            "type": "object",
+            "required": ["max_total_objects"],
+            "properties": {
+              "max_total_objects": { "type": "integer", "minimum": 100, "maximum": 20000 }
+            }
+          },
+          "waivers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["gate_id", "reason"],
+              "properties": {
+                "gate_id": { "type": "string" },
+                "reason": { "type": "string", "minLength": 5 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

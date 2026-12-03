@@ -1,0 +1,18 @@
+profile_id: vale_fluvial_oasis
+reference_baselines:
+  - 3_Saladin_1
+  - F7_1_Bukhara
+elevation:
+  min: 0
+  max: 6
+  elev_0_pct_soft: [60.0, 85.0]
+layer:
+  coverage_pct_soft: [25.0, 55.0]
+gaia:
+  density_per_tile_soft: [0.10, 0.22]
+  max_blocker_count_hard: 0
+  water_tree_buffer_tiles: 2.75
+navigation:
+  corridor_width_tiles: [5, 12]
+  city_pad_tiles: [20, 18]
+  water_land_step_max_hard: 0
