@@ -1,28 +1,28 @@
 # MEMORY.md — `aoe2-campaign-factory`
 
 ## Current State
-- **Phase:** Initial repository scaffold created (`v0.2` specification complete).
-- **Status:** Planning, multi-LLM dialectical review (`gpt-6.2-sol` + `claude-opus-5-5`), and scaffold structure verified. No production Python modules implemented yet (ready for Phase 1).
+- **Phase:** Phase 2 Transactional Repair + Ciro II Refinements complete on branch `feat/phase1-foundation-and-ciro-e1e2`.
+- **GitHub:** Public repository created at `https://github.com/KrystianYCSilva/aoe2-campaign-factory` (`main` holds initial scaffold).
+- **Spec Kit:** Initialized via `specify init` (`.specify/memory/constitution.md`).
 
 ## Done (recent)
-- Completed R1 local/binary mining across 37 target scenarios (`32` prior attempts + `KoD 1–5`), official Steam baselines, `13` subscribed mods, and `Documents\aoe2-skills\` (`docs/01_MINERACAO_E_DIAGNOSTICO.md`).
-- Completed R2 dialectical review with Codex (`gpt-6.2-sol`) and Claude (`claude-opus-5-5`), reconciled into ADRs 01–10 (`docs/02_DEBATE_DIALETICO_MULTI_LLM.md`).
-- Finalized v0.2 pipeline (`docs/03`), balance/organic-chaos guidelines (`docs/04`), two-level portable skills (`docs/05`), and verification rubric (`docs/06`).
-- Created repository scaffold at `C:\Users\kryst\IdeaProjects\aoe2-campaign-factory` with `local-context-standard` AI layer, JSON Schemas, YAML biome profiles, 8 canonical `SKILL.md` files, and `src/aoe2_factory/` package layout.
+- Pushed initial scaffold to `https://github.com/KrystianYCSilva/aoe2-campaign-factory` (`main`).
+- Initialized Spec Kit (`specify init`) and Python 3.12 `.venv` (`uv`) with `AoE2ScenarioParser==0.9.1` and `pytest`.
+- Implemented `src/aoe2_factory/parser_isolation/` (`worker.py`, `runner.py`): disposable subprocesses for `audit`, `RT-01` Round-Trip Gate, and Patch Canary (`schemas/enum_snapshot_0.9.1.json`).
+- Implemented `src/aoe2_factory/verifier/` (`models.py`, `static_gates.py`): tripartite HARD gates `L4-01..L4-12`, `G5-01..G5-03` (including `L4-02` `quantity` fallback for ASP 0.9.1 `DIFFICULTY_LEVEL` and `L4-04` `[DEPRECATED]` tombstone exemption).
+- Produced & refined Ciro II E1/E2 in `campaigns/ciro_ii/` (`research_dossier.md`, `mission_cards.md`, `campaign_manifest.yaml` — `ACHAEMENIDS-CIV`, `PURU-CIV`/`HINDUSTANIS-CIV` + ruins mix for Bactria/Maracanda, `SARACENS-CIV` with `architecture_set: ACHAEMENIDS` for Babylon, and secondary local towns/tribes/AI players across Scenarios 1–5; validated against extended `schemas/campaign_manifest.schema.json`).
+- Implemented Phase 2 in `src/aoe2_factory/repair/` (`mask.py`, `worker.py`, `patcher.py`) with contractual spatial mask, BFS reachability diff, `RT-01` gate enforcement, `base_sha256` & `expected_before` checks, identity preservation (`unit_reference_id`), and preexisting-debt vs. regression diffing.
+- Verified `Kings of Destruction 3` (`DE:1.53`, `trigger_version: 3.6`) in local gitignored `staging/kod3_test/`: `RT-01` passed (`diffs: []`), surgical patch applied (`identity_preserved: true`, `fixed_gates: [L4-02, L4-03, L4-04]`, `introduced_regressions: []`, preexisting debt `[L4-01, L4-06, L4-08, L4-09]` separated); binary artifacts remain strictly local in gitignored `staging/`.
+- Verified full `pytest -v` suite (`13 passed`).
 
 ## In Progress
-- None (awaiting user review of the initial scaffold on branch `feat/initial-scaffold`).
+- Awaiting user review/OK to push `feat/phase1-foundation-and-ciro-e1e2` and merge into `main`, or proceed to Phase 3.
 
 ## Next
-- **Phase 1 (Foundation & Qualification):**
-  1. Initialize Spec Kit (`specify init`) if desired, moving `constitution.md` to `.specify/memory/constitution.md`.
-  2. Implement `src/aoe2_factory/parser_isolation/` (disposable subprocess runner per version + `RT-01` Round-Trip Gate + Patch Canary).
-  3. Implement `src/aoe2_factory/verifier/` (static trigger/XS/def-use/BFS checks `L4-01..L4-12` and `G5-01..G5-03`).
-- **Phase 2 (Local Repair MVP):** Fix `Kings of Destruction 3` locally (inverted victory `idx 71`, softlock `idx 153`, speed `-3` `idx 150`, difficulty injection).
-- **Phase 3 (Greenfield Vertical Slice):** Build one `200×200` Ciro II scenario end-to-end (`E1→E5`) with `debug`/`release` builds.
+- **Phase 3 (Ciro II E3/E4 Vertical Slice):** Implement `src/aoe2_factory/terrain/` (`.npz` Tactical Skeleton → Distance Field → Organic Chaos) and `src/aoe2_factory/compiler/` for `ciro_01_anshan` (`240×240`).
 
 ## Blockers / Open Questions
-- In-game playtest and `1.59/5.0` write round-trip qualification have not been run yet (scheduled for Phase 1/2).
+- In-game playtest of `ciro_01_anshan` and `1.59/5.0` editor round-trip check scheduled for Phase 3.
 
 ## Key Decisions
-- See `constitution.md` (ADRs 01–10) and `.context/_meta/key-decisions.md`.
+- See `.specify/memory/constitution.md` (ADRs 01–10) and `.context/_meta/key-decisions.md`.

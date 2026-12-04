@@ -12,7 +12,7 @@ Fábrica automatizada e auditável para **geração *greenfield*** e **reparo/re
 | Caminho | Finalidade |
 | :--- | :--- |
 | [AGENTS.md](AGENTS.md) | Ponto de entrada T0 para CLIs/agentes (regras, stack travada e ordem de leitura). |
-| [constitution.md](constitution.md) | Constituição técnica: ADRs 01–10, verdades verificadas da engine, gates HARD/SOFT e antipadrões. |
+| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Constituição técnica: ADRs 01–10, verdades verificadas da engine, gates HARD/SOFT e antipadrões. |
 | [MEMORY.md](MEMORY.md) | Memória operacional entre sessões (estado atual e próximos marcos). |
 | [.context/](.context/ai-assistant-guide.md) | Conhecimento de domínio carregado sob demanda (JIT). |
 | [.agents/skills/](.agents/skills/) | Fonte canônica das **8 skills portáteis** (Nível 1 Web+CLI × Nível 2 CLI-only). |

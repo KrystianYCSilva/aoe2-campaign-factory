@@ -100,6 +100,26 @@
                 "reason": { "type": "string", "minLength": 5 }
               }
             }
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slot", "name", "civilization", "role"],
+              "properties": {
+                "slot": { "type": "integer", "minimum": 1, "maximum": 8 },
+                "name": { "type": "string", "minLength": 1 },
+                "civilization": { "type": "string", "minLength": 1 },
+                "architecture_set": { "type": "string" },
+                "role": { "type": "string", "enum": ["human", "primary_enemy", "secondary_enemy", "ally", "neutral_tribe", "local_town"] },
+                "diplomacy_with_p1": { "type": "string", "enum": ["ally", "neutral", "enemy"] },
+                "notes": { "type": "string" }
+              }
+            }
+          },
+          "ruins_and_landmarks": {
+            "type": "array",
+            "items": { "type": "string" }
           }
         }
       }
