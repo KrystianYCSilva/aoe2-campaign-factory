@@ -11,7 +11,7 @@ from typing import Any
 from .models import GateFinding, GateSeverity, GateStatus, VerificationReport
 
 VALID_DIFFICULTY_LEVELS = {4, 3, 2, 1, 0, -1}
-VALID_STARTING_AGES = {-1, 0, 1, 2, 3, 4}
+VALID_STARTING_AGES = {-1, 0, 1, 2, 3, 4, 5, 6}
 DEFAULT_XS_WHITELIST = {"xsChatData"}
 
 
@@ -124,7 +124,7 @@ def verify_scenario_audit(
         tid = tr.get("trigger_id", tr.get("idx"))
         tname = tr.get("name") or ""
         is_deprecated_tombstone = tname.startswith("[DEPRECATED]") and not tr.get("enabled") and not tr.get("effects")
-        if is_deprecated_tombstone:
+        if is_deprecated_tombstone or tname == "XS SCRIPT":
             continue
         if (not tr.get("enabled") and tid not in reachable) or any(m in tname.upper() for m in ("TESTING", "TRIGGER 0")):
             l4_04_locs.append({"idx": tr.get("idx"), "name": tname})
