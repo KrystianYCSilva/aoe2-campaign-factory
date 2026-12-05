@@ -33,6 +33,7 @@ class VerificationReport:
     source: str
     build_mode: str
     findings: list[GateFinding] = field(default_factory=list)
+    l3_metrics: dict[str, Any] = field(default_factory=dict)
 
     def is_release_eligible(self) -> bool:
         """Any HARD gate with VIOLACAO_DEMONSTRADA or COBERTURA_INDISPONIVEL blocks release."""
@@ -48,3 +49,6 @@ class VerificationReport:
             f for f in self.findings
             if f.severity == GateSeverity.HARD and f.status in blocking
         ]
+
+    def gate_map(self) -> dict[str, GateFinding]:
+        return {f.gate_id: f for f in self.findings}

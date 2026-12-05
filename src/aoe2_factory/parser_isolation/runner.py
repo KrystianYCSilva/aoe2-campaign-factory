@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -10,12 +11,13 @@ from pathlib import Path
 from typing import Any
 
 
-def _invoke_worker(op: str, payload: dict[str, Any], timeout_sec: int = 120) -> dict[str, Any]:
+def _invoke_worker(op: str, payload: dict[str, Any], timeout_sec: int = 240) -> dict[str, Any]:
     proc = subprocess.run(
         [sys.executable, "-m", "aoe2_factory.parser_isolation.worker", op, json.dumps(payload)],
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},  # child must emit the UTF-8 we decode
         timeout=timeout_sec,
         check=False,
     )
@@ -24,28 +26,56 @@ def _invoke_worker(op: str, payload: dict[str, Any], timeout_sec: int = 120) -> 
     return json.loads(proc.stdout)
 
 
-def run_isolated_audit(path: Path, timeout_sec: int = 120) -> dict[str, Any]:
+def run_isolated_audit(
+    path: Path,
+    timeout_sec: int = 240,
+    export_npz_path: Path | None = None,
+) -> dict[str, Any]:
     """Read and audit a .aoe2scenario file inside a fresh disposable subprocess."""
-    return _invoke_worker("audit", {"path": str(path)}, timeout_sec=timeout_sec)
+    payload: dict[str, Any] = {"path": str(path)}
+    if export_npz_path is not None:
+        payload["export_npz_path"] = str(export_npz_path)
+    return _invoke_worker("audit", payload, timeout_sec=timeout_sec)
 
 
-def run_roundtrip_gate(path: Path, timeout_sec: int = 120) -> dict[str, Any]:
+def run_roundtrip_gate(
+    path: Path,
+    timeout_sec: int = 240,
+    *,
+    before_audit: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Execute Gate RT-01: audit source -> write unchanged copy -> reopen in fresh process -> semantic diff."""
-    before = run_isolated_audit(path, timeout_sec=timeout_sec)
+    before = (
+        before_audit
+        if before_audit is not None
+        else _invoke_worker(
+            "audit",
+            {"path": str(path), "include_units_detail": False},
+            timeout_sec=timeout_sec,
+        )
+    )
     with tempfile.TemporaryDirectory() as tmpdir:
         staged = Path(tmpdir) / path.name
         _invoke_worker("roundtrip", {"src": str(path), "dst": str(staged)}, timeout_sec=timeout_sec)
-        after = run_isolated_audit(staged, timeout_sec=timeout_sec)
+        after = _invoke_worker(
+            "audit",
+            {"path": str(staged), "include_units_detail": False},
+            timeout_sec=timeout_sec,
+        )
 
     compare_keys = (
         "scenario_version",
         "trigger_version",
         "map_size",
+        "array_hashes",
         "elevation_dist",
         "terrain_counts",
         "layer_coverage_pct",
         "players",
+        "ai_names",
+        "player_ai_files",
         "units",
+        "units_detail_hash",
         "triggers",
         "variables",
         "messages",
@@ -64,7 +94,7 @@ def run_roundtrip_gate(path: Path, timeout_sec: int = 120) -> dict[str, Any]:
     }
 
 
-def run_patch_canary(snapshot_path: Path | None = None, timeout_sec: int = 120) -> dict[str, Any]:
+def run_patch_canary(snapshot_path: Path | None = None, timeout_sec: int = 240) -> dict[str, Any]:
     """Run Patch Canary in an isolated subprocess and optionally compare against a saved enum snapshot."""
     current = _invoke_worker("canary", {}, timeout_sec=timeout_sec)
     if snapshot_path is None:

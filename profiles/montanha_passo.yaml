@@ -7,11 +7,23 @@ elevation:
   elev_0_pct_soft: [35.0, 60.0]
 layer:
   coverage_pct_soft: [25.0, 50.0]
+  road_overlay_enabled: true
+  shore_mud_enabled: true
 gaia:
   density_per_tile_soft: [0.10, 0.20]
-  max_blocker_count_hard: 0
+  blocker_policy: visual_barrier_only
   water_tree_buffer_tiles: 3.0
 navigation:
   corridor_width_tiles: [7, 11]
+  road_width_tiles: [1, 2]
   city_pad_tiles: [22, 18]
+  pad_min_tiles: [14, 12]
+  pad_max_tiles: [28, 24]
+  valley_flat_tiles: [3, 8]
+  urban_clearance_tiles: 2
   water_land_step_max_hard: 0
+diagnostic_ranges:
+  elev_0_pct: [35.0, 60.0]
+  layer_coverage_pct: [25.0, 50.0]
+  gaia_density_per_tile: [0.10, 0.20]
+  exploration_outside_pads_min_pct: 50.0  # % de TODOS os recursos (starter+exploration) além do raio de influência dos pads: clamp(12*escala, 8, 20) tiles

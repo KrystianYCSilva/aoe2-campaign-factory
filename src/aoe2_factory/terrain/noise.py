@@ -17,6 +17,19 @@ def derive_seeds(base_seed: int) -> dict[str, int]:
     }
 
 
+def scale_wavelength(
+    base_scale: float,
+    width: int,
+    *,
+    reference_size: int = 240,
+    floor_scale: float = 6.0,
+) -> float:
+    """Scale a noise wavelength relatively to reference_size with a minimum floor."""
+    ref = max(1, int(reference_size))
+    floor = max(4.0, float(floor_scale))
+    return max(floor, float(base_scale) * (float(width) / float(ref)))
+
+
 def _smoothstep(t: np.ndarray) -> np.ndarray:
     return t * t * (3.0 - 2.0 * t)
 

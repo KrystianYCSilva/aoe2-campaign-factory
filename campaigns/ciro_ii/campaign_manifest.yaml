@@ -10,6 +10,8 @@ scenarios:
     order: 1
     title: "O Leão de Anshan"
     map_size: 240
+    allowed_map_sizes: [144, 240, 480]
+    scale_480_justification: "Variante de detalhamento local: 480x480 preserva a escala humana (estradas, portões, quarteirões) e amplia vales e passagens dos Zagros para leitura do terreno."
     biome_profile: montanha_passo
     mission_card:
       hook: "Ciro une as tribos persas contra o jugo medo de Astíages nos Montes Zagros."

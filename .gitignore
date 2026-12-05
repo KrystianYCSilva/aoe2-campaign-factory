@@ -27,3 +27,6 @@ local_corpus/
 
 # Allow future authorized synthetic test fixtures only
 !tests/fixtures_synthetic/**
+
+# Squad review raw CLI streams (large, may hold local paths)
+.squad-reviews/**/*.stderr

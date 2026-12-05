@@ -1,21 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aoe2-campaign-factory.local/schemas/map_manifest.schema.json",
-  "title": "Base Map Manifest (v0.2)",
+  "title": "Base Map Manifest (v0.2 / v0.3)",
   "type": "object",
   "required": ["schema_version", "scenario_id", "width", "height", "biome_profile", "npz_path", "seeds", "l3_metrics"],
   "properties": {
-    "schema_version": { "type": "string", "const": "0.2" },
+    "schema_version": { "type": "string", "enum": ["0.2", "0.3"] },
     "scenario_id": { "type": "string", "minLength": 1 },
-    "width": { "type": "integer", "minimum": 120, "maximum": 480 },
-    "height": { "type": "integer", "minimum": 120, "maximum": 480 },
+    "width": { "type": "integer", "enum": [120, 144, 168, 200, 220, 240, 480] },
+    "height": { "type": "integer", "enum": [120, 144, 168, 200, 220, 240, 480] },
     "biome_profile": { "type": "string" },
     "npz_path": { "type": "string" },
+    "map_spec_path": { "type": "string" },
     "preview_scenario_path": { "type": "string" },
+    "input_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "scale_policy": { "type": "object" },
     "seeds": {
       "type": "object",
       "required": ["seed_relief", "seed_hydro", "seed_biome", "seed_groves"],
       "properties": {
+        "base_seed": { "type": "integer" },
         "seed_relief": { "type": "integer" },
         "seed_hydro": { "type": "integer" },
         "seed_biome": { "type": "integer" },
@@ -31,7 +35,30 @@
         "layer_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
         "elev_0_pct": { "type": "number", "minimum": 0, "maximum": 100 },
         "gaia_count": { "type": "integer", "minimum": 0 },
-        "blocker_count": { "type": "integer", "minimum": 0 }
+        "blocker_count": { "type": "integer", "minimum": 0 },
+        "invalid_elev_count": { "type": "integer", "minimum": 0 },
+        "invalid_layer_count": { "type": "integer", "minimum": 0 },
+        "overlap_count": { "type": "integer", "minimum": 0 },
+        "barriers_sealed": { "type": "boolean" },
+        "fortified_rings_closed": { "type": "boolean" },
+        "total_units": { "type": "integer", "minimum": 0 },
+        "gaia_density_per_tile": { "type": "number", "minimum": 0 },
+        "diagnostic_ranges": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "number" },
+              "range": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "in_range": { "type": "boolean" }
+            }
+          }
+        }
       }
     }
   }

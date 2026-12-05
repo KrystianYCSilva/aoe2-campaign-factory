@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aoe2-campaign-factory.local/schemas/campaign_manifest.schema.json",
-  "title": "Campaign Manifest (v0.2)",
+  "title": "Campaign Manifest (v0.2 / v0.3)",
   "type": "object",
   "required": ["schema_version", "campaign_id", "title", "target_format", "scenarios"],
   "properties": {
-    "schema_version": { "type": "string", "const": "0.2" },
+    "schema_version": { "type": "string", "enum": ["0.2", "0.3"] },
     "campaign_id": { "type": "string", "minLength": 1 },
     "title": { "type": "string", "minLength": 1 },
     "target_format": {
@@ -30,7 +30,23 @@
             "type": "integer",
             "enum": [120, 144, 168, 200, 220, 240, 480]
           },
-          "scale_480_justification": { "type": "string" },
+          "allowed_map_sizes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "integer", "enum": [120, 144, 168, 200, 220, 240, 480] }
+          },
+          "scale_480_justification": { "type": "string", "minLength": 10 },
+          "fortified": { "type": "boolean" },
+          "asymmetric": { "type": "boolean" },
+          "ruins_whitelist": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "type": "string", "minLength": 1 },
+                { "type": "integer", "minimum": 1 }
+              ]
+            }
+          },
           "biome_profile": {
             "type": "string",
             "enum": ["planicie_estepe", "montanha_passo", "vale_fluvial_oasis", "cerco_urbano", "costeiro_naval"]
@@ -61,7 +77,10 @@
                     "role": { "type": "string", "enum": ["opening", "progress", "optional", "victory", "defeat", "dependency_guard"] },
                     "runtime": { "type": "string", "enum": ["trigger", "per", "xs"] },
                     "next_beats": { "type": "array", "items": { "type": "string" } },
-                    "protected_entities": { "type": "array", "items": { "type": "string" } }
+                    "protected_entities": { "type": "array", "items": { "type": "string" } },
+                    "asymmetric": { "type": "boolean" },
+                    "fortified": { "type": "boolean" },
+                    "signals": { "type": "array", "items": { "type": "string" } }
                   }
                 }
               }
@@ -113,6 +132,9 @@
                 "architecture_set": { "type": "string" },
                 "role": { "type": "string", "enum": ["human", "primary_enemy", "secondary_enemy", "ally", "neutral_tribe", "local_town"] },
                 "diplomacy_with_p1": { "type": "string", "enum": ["ally", "neutral", "enemy"] },
+                "fortified": { "type": "boolean" },
+                "ai_file": { "type": "string", "minLength": 1 },
+                "asymmetric": { "type": "boolean" },
                 "notes": { "type": "string" }
               }
             }
@@ -121,7 +143,23 @@
             "type": "array",
             "items": { "type": "string" }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "map_size": { "const": 480 } },
+              "required": ["map_size"]
+            },
+            "then": { "required": ["scale_480_justification"] }
+          },
+          {
+            "if": {
+              "properties": { "allowed_map_sizes": { "contains": { "const": 480 } } },
+              "required": ["allowed_map_sizes"]
+            },
+            "then": { "required": ["scale_480_justification"] }
+          }
+        ]
       }
     }
   }

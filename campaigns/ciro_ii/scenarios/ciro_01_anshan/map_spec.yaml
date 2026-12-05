@@ -1,0 +1,414 @@
+schema_version: "0.3"
+scenario_id: ciro_01_anshan
+reference_size: 240
+biome_profile: montanha_passo
+
+scale_policy:
+  relative:
+    fbm_floor_scale: 6.0
+  absolute:
+    road_width_tiles: 2
+    gate_width_tiles: 4
+    shore_lock_tiles: 3
+    water_tree_buffer_tiles: 3.0
+    urban_clearance_tiles: 2
+  clamped:
+    corridor_width_tiles:
+      base: 9
+      min: 7
+      max: 11
+    valley_flat_tiles:
+      base: 4
+      min: 3
+      max: 8
+    pad_width:
+      base: 22
+      min: 14
+      max: 28
+    pad_height:
+      base: 18
+      min: 12
+      max: 24
+
+pads:
+  - pad_id: anshan
+    player_slot: 1
+    x: 0.184
+    y: 0.820
+    elevation: 1
+    fortified: true
+    wall_style: STONE_WALL
+    gate_orientation: auto
+
+  - pad_id: ecbatana
+    player_slot: 2
+    x: 0.820
+    y: 0.184
+    elevation: 3
+    fortified: true
+    wall_style: CITY_WALL
+    gate_orientation: auto
+
+  - pad_id: harpago
+    player_slot: 3
+    x: 0.310
+    y: 0.226
+    width_tiles: 18
+    height_tiles: 16
+    elevation: 2
+    fortified: false
+    wall_style: NONE
+
+  - pad_id: susiana
+    player_slot: 4
+    x: 0.142
+    y: 0.560
+    width_tiles: 16
+    height_tiles: 14
+    elevation: 0
+    fortified: false
+    wall_style: NONE
+
+  - pad_id: zagros_clans
+    player_slot: 5
+    x: 0.745
+    y: 0.577
+    width_tiles: 16
+    height_tiles: 14
+    elevation: 2
+    fortified: false
+    wall_style: NONE
+
+  - pad_id: pasargadae
+    player_slot: 6
+    x: 0.527
+    y: 0.837
+    width_tiles: 18
+    height_tiles: 14
+    elevation: 0
+    fortified: false
+    wall_style: NONE
+
+corridors:
+  - corridor_id: west_pass_south
+    from_pad: anshan
+    to_pad: susiana
+    waypoints:
+      - [0.184, 0.820]
+      - [0.160, 0.690]
+      - [0.142, 0.560]
+    width_tiles: 9
+    wobble_amp: 3.5
+    passable_for: [1]
+
+  - corridor_id: west_pass_north
+    from_pad: susiana
+    to_pad: harpago
+    waypoints:
+      - [0.142, 0.560]
+      - [0.226, 0.393]
+      - [0.310, 0.226]
+    width_tiles: 11
+    wobble_amp: 0.0
+    passable_for: [1, 3, 4]
+
+  - corridor_id: harpago_to_ecbatana
+    from_pad: harpago
+    to_pad: ecbatana
+    waypoints:
+      - [0.310, 0.226]
+      - [0.565, 0.205]
+      - [0.820, 0.184]
+    width_tiles: 9
+    wobble_amp: 4.5
+    passable_for: [2]
+
+  - corridor_id: south_valley_road
+    from_pad: anshan
+    to_pad: pasargadae
+    waypoints:
+      - [0.184, 0.820]
+      - [0.355, 0.830]
+      - [0.527, 0.837]
+    width_tiles: 9
+    wobble_amp: 3.5
+    passable_for: [1, 6]
+
+  - corridor_id: east_pass_climb
+    from_pad: pasargadae
+    to_pad: zagros_clans
+    waypoints:
+      - [0.527, 0.837]
+      - [0.640, 0.708]
+      - [0.745, 0.577]
+    width_tiles: 9
+    wobble_amp: 4.0
+    passable_for: [1, 2, 5, 6]
+
+  - corridor_id: zagros_to_ecbatana
+    from_pad: zagros_clans
+    to_pad: ecbatana
+    waypoints:
+      - [0.745, 0.577]
+      - [0.795, 0.430]
+      - [0.770, 0.300]
+      - [0.820, 0.184]
+    width_tiles: 11
+    wobble_amp: 0.0
+    passable_for: [2]
+
+roads:
+  - road_id: imperial_west_south
+    corridor_id: west_pass_south
+    waypoints:
+      - [0.184, 0.820]
+      - [0.160, 0.690]
+      - [0.142, 0.560]
+    width_tiles: 2
+    surface: gravel
+    secondary_trails: true
+
+  - road_id: imperial_west_north
+    corridor_id: west_pass_north
+    waypoints:
+      - [0.142, 0.560]
+      - [0.226, 0.393]
+      - [0.310, 0.226]
+    width_tiles: 2
+    surface: gravel
+    secondary_trails: true
+
+  - road_id: imperial_south_valley
+    corridor_id: south_valley_road
+    waypoints:
+      - [0.184, 0.820]
+      - [0.355, 0.830]
+      - [0.527, 0.837]
+    width_tiles: 2
+    surface: gravel
+    secondary_trails: true
+
+  - road_id: imperial_east_climb
+    corridor_id: east_pass_climb
+    waypoints:
+      - [0.527, 0.837]
+      - [0.640, 0.708]
+      - [0.745, 0.577]
+    width_tiles: 2
+    surface: gravel
+    secondary_trails: true
+
+  - road_id: ecbatana_east_approach
+    corridor_id: zagros_to_ecbatana
+    waypoints:
+      - [0.745, 0.577]
+      - [0.795, 0.430]
+      - [0.770, 0.300]
+      - [0.820, 0.184]
+    width_tiles: 2
+    surface: gravel
+    secondary_trails: true
+
+rivers:
+  - river_id: kur_polvar
+    waypoints:
+      - [0.000, 0.040]
+      - [0.226, 0.393]
+      - [0.460, 0.560]
+      - [0.640, 0.708]
+      - [0.990, 0.990]
+    width_tiles: 4.2
+
+fords:
+  - ford_id: kur_west_ford
+    position: [0.226, 0.393]
+    corridor_id: west_pass_north
+    river_id: kur_polvar
+    radius_tiles: 3.5
+
+  - ford_id: kur_east_ford
+    position: [0.640, 0.708]
+    corridor_id: east_pass_climb
+    river_id: kur_polvar
+    radius_tiles: 3.5
+
+barriers:
+  - barrier_id: zagros_central_ridge
+    kind: ridge
+    waypoints:
+      - [0.265, 0.355]
+      - [0.415, 0.385]
+      - [0.575, 0.445]
+      - [0.720, 0.485]
+    width_tiles: 4.5
+    use_visual_blockers: false
+
+settlements:
+  - settlement_id: anshan_city
+    pad_id: anshan
+    player_slot: 1
+    style: urban_quarters
+    fortified: true
+    wall_style: STONE_WALL
+    microdecor: true
+    blocks:
+      - building: TOWN_CENTER
+        tag: anshan_tc
+        dx: 0.0
+        dy: 0.0
+
+  - settlement_id: ecbatana_citadel
+    pad_id: ecbatana
+    player_slot: 2
+    style: fortified_citadel
+    fortified: true
+    wall_style: CITY_WALL
+    inner_citadel: true
+    microdecor: true
+    blocks:
+      - building: CASTLE
+        tag: ecbatana_castle
+        dx: 0.0
+        dy: 0.0
+
+  - settlement_id: harpago_camp
+    pad_id: harpago
+    player_slot: 3
+    style: tactical_camp
+    fortified: false
+    microdecor: true
+
+  - settlement_id: susiana_town
+    pad_id: susiana
+    player_slot: 4
+    style: village
+    fortified: false
+    microdecor: true
+
+  - settlement_id: zagros_clans_camp
+    pad_id: zagros_clans
+    player_slot: 5
+    style: tactical_camp
+    fortified: false
+    microdecor: true
+    blocks:
+      - building: WATCH_TOWER
+        player_slot: 2
+        tag: zagros_pass_tower
+        dx: -3.5
+        dy: -2.5
+
+  - settlement_id: pasargadae_town
+    pad_id: pasargadae
+    player_slot: 6
+    style: village
+    fortified: false
+    microdecor: true
+
+resource_zones:
+  starter:
+    - zone_id: anshan_gold
+      kind: gold
+      pad_id: anshan
+      count: 6
+      radius_tiles: 6
+    - zone_id: anshan_stone
+      kind: stone
+      pad_id: anshan
+      count: 4
+      radius_tiles: 6
+    - zone_id: anshan_forage
+      kind: forage
+      pad_id: anshan
+      count: 5
+      radius_tiles: 6
+    - zone_id: ecbatana_gold
+      kind: gold
+      pad_id: ecbatana
+      count: 6
+      radius_tiles: 6
+    - zone_id: ecbatana_stone
+      kind: stone
+      pad_id: ecbatana
+      count: 4
+      radius_tiles: 6
+    - zone_id: harpago_gold
+      kind: gold
+      pad_id: harpago
+      count: 5
+      radius_tiles: 6
+    - zone_id: susiana_forage
+      kind: forage
+      pad_id: susiana
+      count: 4
+      radius_tiles: 6
+    - zone_id: pasargadae_gold
+      kind: gold
+      pad_id: pasargadae
+      count: 4
+      radius_tiles: 6
+
+  exploration:
+    - zone_id: kur_valley_gold
+      kind: gold
+      x: 0.36
+      y: 0.62
+      count: 6
+      radius_tiles: 8
+    - zone_id: east_foothills_gold
+      kind: gold
+      x: 0.60
+      y: 0.56
+      count: 6
+      radius_tiles: 8
+    - zone_id: north_pass_stone
+      kind: stone
+      x: 0.52
+      y: 0.29
+      count: 5
+      radius_tiles: 8
+    - zone_id: south_ridge_stone
+      kind: stone
+      x: 0.40
+      y: 0.74
+      count: 5
+      radius_tiles: 8
+    - zone_id: zagros_forage
+      kind: forage
+      x: 0.28
+      y: 0.46
+      count: 5
+      radius_tiles: 8
+    - zone_id: relic_zagros_west
+      kind: relic
+      x: 0.25
+      y: 0.33
+      count: 1
+      radius_tiles: 6
+    - zone_id: relic_kur_east
+      kind: relic
+      x: 0.66
+      y: 0.48
+      count: 1
+      radius_tiles: 6
+    - zone_id: far_west_valley_gold
+      kind: gold
+      x: 0.08
+      y: 0.30
+      count: 6
+      radius_tiles: 8
+    - zone_id: east_lowland_stone
+      kind: stone
+      x: 0.84
+      y: 0.70
+      count: 5
+      radius_tiles: 8
+    - zone_id: south_pasargadae_forage
+      kind: forage
+      x: 0.62
+      y: 0.95
+      count: 4
+      radius_tiles: 8
+
+ruins_whitelist:
+  - 2350

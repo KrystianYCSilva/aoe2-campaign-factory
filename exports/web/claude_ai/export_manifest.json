@@ -1,0 +1,26 @@
+{
+  "asp_version": "0.9.1",
+  "export_target": "exports/web/claude_ai",
+  "file_hashes": {
+    "08_guia_mestre_referencia_v2.md": "1e474a33add33655ef36d6dde45a1060583010f811b738ccb9d870b76ec42dff",
+    "README_CLAUDE_AI.md": "ed99a35e806160712b2fec67420d0dc445097de08e91b9bfafe702ff8778a603",
+    "SYSTEM_PROMPT.md": "fc75e43388b09b893b36a84dc3dc12a5a07a869b0107daf5ece3441ead841731",
+    "enum_summary_0.9.1.md": "6f6d60a6ee986753e402e86c531c88338394c594e68d4e01c9dd436442dfee7c",
+    "skill_aoe2-campaign-mission-design.md": "ed717835b1d91457d7dc7cb2807439abff4a3f14fc324d67e1ea63d904aa35ef",
+    "skill_aoe2-historical-dossier.md": "862cd779b9ecfacfa5dddc0a34547936d2e18b93c0e5e16e524e07b22b4788cc",
+    "skill_aoe2-logic-ai-design.md": "67ad25d9a696b119187c5b635c3d85b44e00a17c2b228d83706636de3c568f4c",
+    "skill_aoe2-map-biome-art.md": "5a492629ab18e4a734812dcafb510bf55ee45fc316ab0a6ff891e912d24241bd",
+    "skill_aoe2-scenario-audit-triage.md": "739c4a27aecbc7e2ff31f7e0c8cefc252a42cdc1d61871c6294f3f49918e2367"
+  },
+  "level1_skills": [
+    "aoe2-campaign-mission-design",
+    "aoe2-historical-dossier",
+    "aoe2-logic-ai-design",
+    "aoe2-map-biome-art",
+    "aoe2-scenario-audit-triage"
+  ],
+  "source_hashes": {
+    "08_guia_mestre_referencia_v2.md": "1e474a33add33655ef36d6dde45a1060583010f811b738ccb9d870b76ec42dff",
+    "enum_snapshot_0.9.1.json": "9597c9421013f5b5a9c1d6ca0a1f0d72c680e07b39de73fd9dcfb1e02fc35332"
+  }
+}

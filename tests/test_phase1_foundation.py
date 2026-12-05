@@ -18,8 +18,8 @@ def _clean_audit() -> dict:
     return {
         "source": "synthetic_clean.aoe2scenario",
         "players": [
-            {"id": 1, "active": True, "starting_age": 0},
-            {"id": 2, "active": True, "starting_age": 1},
+            {"id": 1, "active": True, "starting_age": 2},
+            {"id": 2, "active": True, "starting_age": 3},
         ],
         "ai_names": ["Promi", "Promi"],
         "embedded_ai_count": 0,
@@ -55,7 +55,7 @@ def _clean_audit() -> dict:
                 "enabled": True,
                 "looping": False,
                 "conditions": [{"name": "DESTROY_OBJECT", "unit_object": 999}],
-                "effects": [],
+                "effects": [{"name": "DECLARE_VICTORY", "source_player": 2, "trigger_id": -1}],
             },
         ],
         "messages": {"instructions": "<BLUE>Capture Ecbatana<default>", "hints": "", "history": ""},
@@ -130,3 +130,41 @@ def test_static_gates_catch_kod_and_anshan_regressions() -> None:
     gm = _gate_map(report)
     for gid in ("L4-01", "L4-02", "L4-03", "L4-04", "L4-05", "L4-06", "L4-08", "L4-09", "L4-10", "L4-11", "L4-12", "G5-03"):
         assert gm[gid].status == GateStatus.VIOLACAO_DEMONSTRADA, f"Expected {gid} to fail"
+
+
+def test_l4_09_rejects_invalid_starting_ages_and_allows_unassigned_only_when_configured() -> None:
+    for bad_age in (0, 1, 196608):
+        audit = _clean_audit()
+        audit["players"][0]["starting_age"] = bad_age
+        report = verify_scenario_audit(audit, build_mode="release", protected_unit_ids={999})
+        gm = _gate_map(report)
+        assert gm["L4-09"].status == GateStatus.VIOLACAO_DEMONSTRADA, f"StartingAge={bad_age} must fail L4-09"
+        assert report.is_release_eligible() is False
+
+    # -1 fails by default, passes only when allow_unassigned_starting_age=True
+    audit_neg1 = _clean_audit()
+    audit_neg1["players"][0]["starting_age"] = -1
+    rep_default = verify_scenario_audit(audit_neg1, build_mode="release", protected_unit_ids={999})
+    assert _gate_map(rep_default)["L4-09"].status == GateStatus.VIOLACAO_DEMONSTRADA
+
+    rep_allowed = verify_scenario_audit(
+        audit_neg1,
+        build_mode="release",
+        protected_unit_ids={999},
+        allow_unassigned_starting_age=True,
+    )
+    assert _gate_map(rep_allowed)["L4-09"].status == GateStatus.PASS
+
+
+def test_l4_11_rejects_empty_effect_or_unreachable_guard() -> None:
+    audit = _clean_audit()
+    audit["triggers"][2]["effects"] = []
+    report = verify_scenario_audit(audit, build_mode="release", protected_unit_ids={999})
+    assert _gate_map(report)["L4-11"].status == GateStatus.VIOLACAO_DEMONSTRADA
+    assert report.is_release_eligible() is False
+
+    audit_unreach = _clean_audit()
+    audit_unreach["triggers"][2]["enabled"] = False
+    report_unreach = verify_scenario_audit(audit_unreach, build_mode="release", protected_unit_ids={999})
+    assert _gate_map(report_unreach)["L4-11"].status == GateStatus.VIOLACAO_DEMONSTRADA
+    assert report_unreach.is_release_eligible() is False

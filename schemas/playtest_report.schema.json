@@ -1,13 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aoe2-campaign-factory.local/schemas/playtest_report.schema.json",
-  "title": "Human Playtest Report (v0.2)",
+  "title": "Human Playtest Report (v0.2 / v0.3)",
   "type": "object",
   "required": ["schema_version", "scenario_id", "build_hash", "game_build", "difficulty", "scores", "beat_findings"],
   "properties": {
-    "schema_version": { "type": "string", "const": "0.2" },
+    "schema_version": { "type": "string", "enum": ["0.2", "0.3"] },
     "scenario_id": { "type": "string" },
     "build_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "input_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "seed_bundle": {
+      "type": "object",
+      "properties": {
+        "base_seed": { "type": "integer" },
+        "seed_relief": { "type": "integer" },
+        "seed_hydro": { "type": "integer" },
+        "seed_biome": { "type": "integer" },
+        "seed_groves": { "type": "integer" }
+      }
+    },
     "game_build": { "type": "string" },
     "difficulty": {
       "type": "string",
@@ -23,6 +34,20 @@
         "pacing": { "type": "integer", "minimum": 1, "maximum": 5 },
         "fairness": { "type": "integer", "minimum": 1, "maximum": 5 },
         "immersion": { "type": "integer", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "functional_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check_id", "status", "severity", "evidence"],
+        "properties": {
+          "check_id": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+          "severity": { "type": "string", "enum": ["HARD", "SOFT"] },
+          "evidence": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" }
+        }
       }
     },
     "quit_impulse_moment": { "type": "string" },

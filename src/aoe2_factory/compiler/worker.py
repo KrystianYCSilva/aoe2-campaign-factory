@@ -13,10 +13,20 @@ from typing import Any
 
 import numpy as np
 
-from aoe2_factory.compiler.ir import resolve_civ_enum_name
+from aoe2_factory.compiler.ir import (
+    ALLOWED_CONDITION_KINDS,
+    ALLOWED_EFFECT_KINDS,
+    resolve_civ_enum_name,
+    validate_ir,
+)
 
 
-def _apply_terrain_from_npz(scenario: Any, npz_path: Path, width: int, height: int) -> np.ndarray:
+def _apply_terrain_from_npz(
+    scenario: Any,
+    npz_path: Path,
+    width: int,
+    height: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     if width != height:
         raise ValueError(f"AoE2 DE maps must be square, got {width}x{height}")
     scenario.map_manager.map_size = width
@@ -38,6 +48,15 @@ def _apply_terrain_from_npz(scenario: Any, npz_path: Path, width: int, height: i
     return gaia_const, gaia_xy, gaia_rot, gaia_frame
 
 
+def _resolve_starting_age_value(raw_age: Any, starting_age_enum: Any) -> int:
+    if isinstance(raw_age, int) and not isinstance(raw_age, bool):
+        return raw_age
+    s = str(raw_age).strip().upper()
+    if s in ("UNASSIGNED", "-1"):
+        return -1
+    return int(starting_age_enum[s].value)
+
+
 def _configure_players(scenario: Any, players_ir: list[dict[str, Any]]) -> None:
     from AoE2ScenarioParser.datasets.object_support import Civilization, StartingAge
     from AoE2ScenarioParser.datasets.players import PlayerColorId, PlayerId
@@ -54,10 +73,13 @@ def _configure_players(scenario: Any, players_ir: list[dict[str, Any]]) -> None:
         p.civilization = Civilization[resolve_civ_enum_name(p_ir["civilization"])]
         arch = p_ir.get("architecture_set")
         if arch:
-            p.architecture_set = Civilization[resolve_civ_enum_name(arch)]
+            p.architecture_set = Civilization[resolve_civ_enum_name(str(arch))]
         else:
             p.architecture_set = p.civilization
-        p.starting_age = StartingAge[str(p_ir["starting_age"])]
+        p.starting_age = _resolve_starting_age_value(
+            p_ir.get("starting_age", "FEUDAL_AGE"),
+            StartingAge,
+        )
         p.lock_civ = bool(p_ir.get("lock_civ", True))
         p.population_cap = int(p_ir.get("population_cap", 125))
         p.color = PlayerColorId[str(p_ir.get("color", "BLUE"))]
@@ -73,6 +95,23 @@ def _configure_players(scenario: Any, players_ir: list[dict[str, Any]]) -> None:
         for other_slot_str, state_name in (p_ir.get("diplomacy") or {}).items():
             other_id = PlayerId(int(other_slot_str))
             p.set_player_diplomacy(other_id, DiplomacyState[str(state_name)])
+
+
+def _embed_ai_scripts(scenario: Any, ai_scripts: dict[Any, dict[str, str]]) -> None:
+    if not ai_scripts:
+        return
+    p2_sec = scenario.sections.get("PlayerDataTwo")
+    if p2_sec is None:
+        raise RuntimeError("Scenario missing PlayerDataTwo section")
+    for raw_slot, cfg in ai_scripts.items():
+        slot = int(raw_slot)
+        idx = slot - 1
+        name = str(cfg.get("name", "")).strip()
+        per_text = str(cfg.get("per_text", ""))
+        p2_sec.ai_names[idx] = name
+        # AIStruct[16] is already present on PlayerDataTwo; NEVER replace with AI2Struct
+        # and leave Files.ai_files_present == 0 untouched.
+        p2_sec.ai_files[idx].ai_per_file_text = per_text
 
 
 def _place_units(
@@ -104,8 +143,11 @@ def _place_units(
             rotation=float(u_ir.get("rotation", 0.0)),
         )
         tag = u_ir.get("tag")
-        if tag:
-            tagged_ids[str(tag)] = int(u.reference_id)
+        if tag is not None:
+            tag_str = str(tag)
+            if tag_str in tagged_ids:
+                raise ValueError(f"Duplicate unit tag: {tag_str!r}")
+            tagged_ids[tag_str] = int(u.reference_id)
     return tagged_ids
 
 
@@ -113,6 +155,7 @@ def _emit_triggers(
     scenario: Any,
     triggers_ir: list[dict[str, Any]],
     tagged_ids: dict[str, int],
+    signals: dict[str, int] | None = None,
 ) -> None:
     from AoE2ScenarioParser.datasets.trigger_lists import (
         Attribute,
@@ -121,6 +164,7 @@ def _emit_triggers(
         Operation,
     )
 
+    sig_map = signals or {}
     tm = scenario.trigger_manager
     created: list[tuple[Any, dict[str, Any]]] = []
     name_to_id: dict[str, int] = {}
@@ -135,7 +179,9 @@ def _emit_triggers(
 
     for trig, t_ir in created:
         for cond in t_ir.get("conditions", []):
-            kind = cond["kind"]
+            kind = str(cond["kind"])
+            if kind not in ALLOWED_CONDITION_KINDS:
+                raise ValueError(f"Disallowed condition kind: {kind!r}")
             params = dict(cond.get("params") or {})
             if "unit_tag" in params:
                 params["unit_object"] = tagged_ids[params.pop("unit_tag")]
@@ -144,7 +190,9 @@ def _emit_triggers(
             getattr(trig.new_condition, kind)(**params)
 
         for eff in t_ir.get("effects", []):
-            kind = eff["kind"]
+            kind = str(eff["kind"])
+            if kind not in ALLOWED_EFFECT_KINDS:
+                raise ValueError(f"Disallowed effect kind: {kind!r}")
             params = dict(eff.get("params") or {})
             if "unit_tag" in params:
                 params["selected_object_ids"] = [tagged_ids[params.pop("unit_tag")]]
@@ -156,27 +204,44 @@ def _emit_triggers(
                 params["operation"] = Operation[params.pop("operation")].value
             if "diplomacy" in params:
                 params["diplomacy"] = DiplomacyState[params.pop("diplomacy")].value
-            getattr(trig.new_effect, kind)(**params)
+            if kind == "ai_script_goal" and "signal_name" in params:
+                sname = str(params.pop("signal_name"))
+                params["ai_script_goal"] = int(sig_map[sname])
+            asp_kind = "change_variable" if kind == "modify_variable" else kind
+            getattr(trig.new_effect, asp_kind)(**params)
 
 
 def compile_in_process(npz_path: Path, ir: dict[str, Any], output_path: Path) -> dict[str, Any]:
-    """Build a fresh AoE2DEScenario from .npz + IR and write output_path."""
+    """Validate IR and build a fresh AoE2DEScenario from .npz + IR, writing output_path."""
+    validate_ir(ir)
     warnings.filterwarnings("ignore", category=SyntaxWarning)
     from AoE2ScenarioParser.scenarios.aoe2_de_scenario import AoE2DEScenario
 
+    max_objects = int(ir.get("max_objects", 20000))
     buf = io.StringIO()
     with redirect_stdout(buf):
         scenario = AoE2DEScenario.from_default()
         gaia_arrays = _apply_terrain_from_npz(scenario, npz_path, int(ir["width"]), int(ir["height"]))
         _configure_players(scenario, ir.get("players", []))
+        _embed_ai_scripts(scenario, ir.get("ai_scripts") or {})
         tagged_ids = _place_units(scenario, gaia_arrays, ir.get("units", []))
-        _emit_triggers(scenario, ir.get("triggers", []), tagged_ids)
+        total_units = len(scenario.unit_manager.get_all_units())
+        if total_units > max_objects:
+            raise ValueError(
+                f"Total placed units ({total_units}) exceeds max_objects ({max_objects})"
+            )
+        _emit_triggers(
+            scenario,
+            ir.get("triggers", []),
+            tagged_ids,
+            signals=ir.get("signals") or {},
+        )
 
         msgs = ir.get("messages") or {}
         mm = scenario.message_manager
-        for field in ("instructions", "hints", "scouts", "history", "victory", "loss"):
-            if field in msgs and msgs[field] is not None:
-                setattr(mm, field, str(msgs[field]))
+        for field_name in ("instructions", "hints", "scouts", "history", "victory", "loss"):
+            if field_name in msgs and msgs[field_name] is not None:
+                setattr(mm, field_name, str(msgs[field_name]))
 
         xs_script = (ir.get("xs_script") or "").strip()
         if xs_script:
@@ -184,7 +249,6 @@ def compile_in_process(npz_path: Path, ir: dict[str, Any], output_path: Path) ->
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         scenario.write_to_file(str(output_path))
-        total_units = len(scenario.unit_manager.get_all_units())
 
     return {
         "ok": True,

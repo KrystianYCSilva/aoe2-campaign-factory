@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aoe2-campaign-factory.local/schemas/map_spec.schema.json",
+  "title": "Scenario Map Specification (v0.3)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "reference_size",
+    "scale_policy",
+    "pads",
+    "corridors"
+  ],
+  "$defs": {
+    "point_norm": {
+      "type": "array",
+      "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "gate_orientation": {
+      "type": "string",
+      "enum": ["auto", "W_E", "N_S", "SW_NE", "NW_SE"]
+    },
+    "resource_zone_item": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "zone_id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["gold", "stone", "forage", "hunt", "relic", "wood", "fish"]
+        },
+        "pad_id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "y": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "count": { "type": "integer", "minimum": 1 },
+        "radius_tiles": { "type": "number", "minimum": 1 }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.3" },
+    "scenario_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "reference_size": {
+      "type": "integer",
+      "enum": [120, 144, 168, 200, 220, 240, 480]
+    },
+    "biome_profile": {
+      "type": "string",
+      "enum": ["planicie_estepe", "montanha_passo", "vale_fluvial_oasis", "cerco_urbano", "costeiro_naval"]
+    },
+    "scale_policy": {
+      "type": "object",
+      "required": ["relative", "absolute", "clamped"],
+      "properties": {
+        "relative": {
+          "type": "object",
+          "properties": {
+            "fbm_floor_scale": { "type": "number", "minimum": 4.0 }
+          }
+        },
+        "absolute": {
+          "type": "object",
+          "properties": {
+            "road_width_tiles": { "type": "integer", "minimum": 1, "maximum": 2 },
+            "gate_width_tiles": { "type": "integer", "const": 4 },
+            "shore_lock_tiles": { "type": "integer", "minimum": 2, "maximum": 4 },
+            "water_tree_buffer_tiles": { "type": "number", "minimum": 2.0 },
+            "urban_clearance_tiles": { "type": "integer", "minimum": 2 }
+          }
+        },
+        "clamped": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["min", "max"],
+            "properties": {
+              "base": { "type": "number", "minimum": 0 },
+              "min": { "type": "number", "minimum": 0 },
+              "max": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "pads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pad_id", "x", "y"],
+        "properties": {
+          "pad_id": { "type": "string", "minLength": 1 },
+          "player_slot": { "type": "integer", "minimum": 0, "maximum": 8 },
+          "x": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "y": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "width_norm": { "type": "number", "minimum": 0.01, "maximum": 1.0 },
+          "height_norm": { "type": "number", "minimum": 0.01, "maximum": 1.0 },
+          "width_tiles": { "type": "number", "minimum": 4 },
+          "height_tiles": { "type": "number", "minimum": 4 },
+          "elevation": { "type": "integer", "minimum": 0, "maximum": 16 },
+          "fortified": { "type": "boolean" },
+          "wall_style": {
+            "type": "string",
+            "enum": [
+              "STONE_WALL",
+              "FORTIFIED_WALL",
+              "CITY_WALL",
+              "PALISADE_WALL",
+              "FORTIFIED_PALISADE_WALL",
+              "FORT_WALL",
+              "NONE"
+            ]
+          },
+          "gate_orientation": {
+            "oneOf": [
+              { "$ref": "#/$defs/gate_orientation" },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/gate_orientation" }
+              }
+            ]
+          },
+          "gates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "corridor_id": { "type": "string" },
+                "orientation": { "$ref": "#/$defs/gate_orientation" },
+                "side": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "corridors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["corridor_id", "waypoints"],
+        "properties": {
+          "corridor_id": { "type": "string", "minLength": 1 },
+          "from_pad": { "type": "string", "minLength": 1 },
+          "to_pad": { "type": "string", "minLength": 1 },
+          "waypoints": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/point_norm" }
+          },
+          "width_tiles": { "type": "number", "minimum": 1 },
+          "wobble_amp": { "type": "number", "minimum": 0 },
+          "passable_for": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1, "maximum": 8 }
+          }
+        }
+      }
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["road_id", "waypoints"],
+        "properties": {
+          "road_id": { "type": "string", "minLength": 1 },
+          "corridor_id": { "type": "string" },
+          "waypoints": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/point_norm" }
+          },
+          "width_tiles": { "type": "integer", "minimum": 1, "maximum": 2 },
+          "surface": { "type": "string" },
+          "secondary_trails": { "type": "boolean" }
+        }
+      }
+    },
+    "rivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["river_id", "waypoints"],
+        "properties": {
+          "river_id": { "type": "string", "minLength": 1 },
+          "waypoints": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/point_norm" }
+          },
+          "half_width_norm": { "type": "number", "minimum": 0.0, "maximum": 0.5 },
+          "width_tiles": { "type": "number", "minimum": 1 }
+        }
+      }
+    },
+    "fords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ford_id": { "type": "string", "minLength": 1 },
+          "x": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "y": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "position": { "$ref": "#/$defs/point_norm" },
+          "corridor_id": { "type": "string" },
+          "river_id": { "type": "string" },
+          "radius_tiles": { "type": "number", "minimum": 1 }
+        }
+      }
+    },
+    "barriers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["barrier_id", "waypoints"],
+        "properties": {
+          "barrier_id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["ridge", "cliff", "forest_wall", "water", "wall", "rock"]
+          },
+          "waypoints": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/point_norm" }
+          },
+          "half_width_norm": { "type": "number", "minimum": 0.0, "maximum": 0.5 },
+          "width_tiles": { "type": "number", "minimum": 1 },
+          "blocked_pairs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "use_visual_blockers": { "type": "boolean" }
+        }
+      }
+    },
+    "settlements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["settlement_id", "pad_id"],
+        "properties": {
+          "settlement_id": { "type": "string", "minLength": 1 },
+          "pad_id": { "type": "string", "minLength": 1 },
+          "player_slot": { "type": "integer", "minimum": 1, "maximum": 8 },
+          "style": {
+            "type": "string",
+            "enum": ["fortified_citadel", "urban_quarters", "tactical_camp", "village", "outpost"]
+          },
+          "fortified": { "type": "boolean" },
+          "wall_style": { "type": "string" },
+          "inner_citadel": { "type": "boolean" },
+          "microdecor": { "type": "boolean" },
+          "blocks": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        }
+      }
+    },
+    "resource_zones": {
+      "type": "object",
+      "required": ["starter", "exploration"],
+      "properties": {
+        "starter": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resource_zone_item" }
+        },
+        "exploration": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resource_zone_item" }
+        }
+      }
+    },
+    "ruins_whitelist": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "integer", "minimum": 1 }
+        ]
+      }
+    }
+  }
+}

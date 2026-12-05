@@ -1,6 +1,6 @@
-# Testing Strategy
+# Testing Strategy (v0.3)
 
-1. **Scaffold & Contract Tests:** Validate all JSON Schemas (`schemas/*.schema.json`), YAML biome profiles (`profiles/*.yaml`), and `SKILL.md` frontmatter (`tests/test_scaffold_integrity.py`).
-2. **Parser Contract Suite (Phase 1+):** Minimal synthetic fixtures testing `RT-01` (zero-diff round-trip), `196608` `starting_age` regression, `unit_reference_id` immutability, and `DifficultyLevel` enum inversion.
-3. **Static Verification (`L3`, `L4`, `G5`):** Tripartite results (`VIOLAÇÃO DEMONSTRADA`, `SUSPEITA`, `COBERTURA INDISPONÍVEL`). In repair mode, report pre-existing debt separately from introduced regressions.
-4. **Human Playtest (E5):** 20–40 min structured playtest using `debug` build (`xsChatData` + beat jumps) and diff-generated Playtest Card, producing `playtest_report.yaml`.
+1. **Scaffold & Export Parity Tests:** Validate all JSON Schemas (`campaign_manifest`, `map_spec`, `map_manifest`, `repair_patch_spec`, `playtest_report`, `enum_snapshot_0.9.1.json`), YAML biome profiles (`diagnostic_ranges`, `blocker_policy: visual_barrier_only`), all 8 `SKILL.md` files (frontmatter, valid `portable_targets`, zero obsolete values), and deterministic parity of `exports/web/claude_ai/`.
+2. **Parser Contract & Foundation Suite:** Minimal synthetic fixtures testing `RT-01`, `StartingAge` (`2, 3` valid; `0, 1, 196608` rejected), `DifficultyLevel` inversion, `XS SCRIPT` exact signature, `.per` `DIFFICULTY-EASY`..`EXTREME` + `immobile_tribe.per`, `AI_SCRIPT_GOAL` pairing, and `ADR-11` staging/rollback.
+3. **Scalability & Topological Suite (`120..480`):** Lightweight parametrized geometry/budget checks across all 7 sizes `[120, 144, 168, 200, 220, 240, 480]` plus full compile/reopen/gates E2E on `144×144`, `240×240`, and `480×480`, plus synthetic 8-connected corner-rule BFS and `fortified: true` sealing fixtures.
+4. **Human Playtest (`E5`):** Structured `playtest_report.yaml` with `build_hash`, `input_hash`, `seed_bundle`, and `functional_checks` (`HARD` failures block acceptance).

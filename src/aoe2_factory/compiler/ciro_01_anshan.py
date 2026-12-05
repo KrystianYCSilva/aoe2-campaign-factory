@@ -1,27 +1,19 @@
-"""Vertical slice IR builder for ciro_01_anshan (O Leao de Anshan)."""
+"""Vertical slice IR builder for ciro_01_anshan (O Leao de Anshan, v0.3)."""
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from aoe2_factory.compiler.ai_per import generate_immobile_tribe_per, generate_medes_per_script
 from aoe2_factory.compiler.ir import PlayerSpec, ScenarioIR, TriggerSpec, UnitPlacement
-from aoe2_factory.terrain.skeleton import PadSpec, TacticalSkeleton
+from aoe2_factory.settlement import OccupancyClass, OccupancyGrid, SettlementPlan
+from aoe2_factory.terrain.skeleton import TacticalSkeleton
 
-# Verified BuildingInfo & UnitInfo IDs (AoE2ScenarioParser 0.9.1)
-B_TOWN_CENTER = 109
-B_CASTLE = 82
-B_BARRACKS = 12
-B_ARCHERY_RANGE = 87
-B_STABLE = 101
-B_MARKET = 84
-B_MILL = 68
-B_HOUSE = 70
-B_WATCH_TOWER = 79
-B_MONASTERY = 104
-
+# Verified UnitInfo IDs (AoE2ScenarioParser 0.9.1)
 U_DARIUS_HERO = 2347
 U_IMMORTAL_MELEE = 2101
 U_SPARABARA = 2329
@@ -33,22 +25,69 @@ U_SPEARMAN = 93
 U_ARCHER = 4
 U_SKIRMISHER = 7
 
+B_TOWN_CENTER = 109
+B_CASTLE = 82
+B_WATCH_TOWER = 79
+
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def _load_ciro_01_manifest() -> dict[str, Any]:
-    path = _repo_root() / "campaigns" / "ciro_ii" / "campaign_manifest.yaml"
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    for scen in data["scenarios"]:
+def _campaign_manifest_path() -> Path:
+    return _repo_root() / "campaigns" / "ciro_ii" / "campaign_manifest.yaml"
+
+
+def _map_spec_path() -> Path:
+    return _repo_root() / "campaigns" / "ciro_ii" / "scenarios" / "ciro_01_anshan" / "map_spec.yaml"
+
+
+def _load_campaign_manifest() -> tuple[dict[str, Any], dict[str, Any]]:
+    full_manifest = yaml.safe_load(_campaign_manifest_path().read_text(encoding="utf-8"))
+    for scen in full_manifest["scenarios"]:
         if scen["scenario_id"] == "ciro_01_anshan":
-            return scen
+            return full_manifest, scen
     raise KeyError("ciro_01_anshan not found in campaign_manifest.yaml")
 
 
-def _pad_map(skeleton: TacticalSkeleton) -> dict[int, PadSpec]:
-    return {p.player_slot: p for p in skeleton.pads}
+def _load_default_map_spec() -> dict[str, Any]:
+    return yaml.safe_load(_map_spec_path().read_text(encoding="utf-8"))
+
+
+def _find_walkable_mobile_tile(
+    occupancy: OccupancyGrid,
+    cx: float,
+    cy: float,
+    used_tiles: set[tuple[int, int]],
+    *,
+    max_radius: int = 12,
+) -> tuple[int, int]:
+    ix = math.floor(cx)
+    iy = math.floor(cy)
+    offsets = [
+        (dx, dy)
+        for dy in range(-max_radius, max_radius + 1)
+        for dx in range(-max_radius, max_radius + 1)
+    ]
+    offsets.sort(key=lambda d: (d[0] * d[0] + d[1] * d[1], abs(d[0]) + abs(d[1]), d[1], d[0]))
+
+    for dx, dy in offsets:
+        tx, ty = ix + dx, iy + dy
+        if not occupancy.in_bounds(tx, ty):
+            continue
+        if occupancy.water_mask[ty, tx]:
+            continue
+        if int(occupancy.kind[ty, tx]) not in (OccupancyClass.FREE, OccupancyClass.NON_COLLIDING):
+            continue
+        if occupancy.mobile_mask[ty, tx] or (tx, ty) in used_tiles:
+            continue
+        return (tx, ty)
+
+    # Fallback allowing sharing a walkable tile with another mobile unit if pad is tiny
+    fallback = occupancy.find_free_tile(cx, cy, max_radius=max_radius, avoid_mobile=False)
+    if fallback is not None:
+        return fallback
+    raise RuntimeError(f"No walkable tile found near ({cx}, {cy}) for mobile unit placement")
 
 
 def build_ciro_01_ir(
@@ -56,184 +95,185 @@ def build_ciro_01_ir(
     *,
     build_mode: str = "release",
 ) -> ScenarioIR:
-    """Build the complete Typed IR for ciro_01_anshan from its skeleton and manifest."""
+    """Build the complete Typed IR for ciro_01_anshan from manifest, map_spec, and SettlementPlan."""
     if build_mode not in ("release", "debug"):
         raise ValueError(f"Invalid build_mode: {build_mode!r}")
 
-    scen_cfg = _load_ciro_01_manifest()
+    full_manifest, scen_cfg = _load_campaign_manifest()
+    map_spec = base_map_result.get("map_spec")
+    if not isinstance(map_spec, dict):
+        raise ValueError("base_map_result must include a validated 'map_spec' dictionary (no silent default fallback)")
     skeleton: TacticalSkeleton = base_map_result["skeleton"]
-    pads = _pad_map(skeleton)
+    settlement_plan: SettlementPlan = base_map_result["settlement_plan"]
+    occupancy: OccupancyGrid = base_map_result["occupancy"]
 
-    players = [
-        PlayerSpec(
-            slot=1,
-            tribe_name="Ciro II (Anshan)",
-            civilization="ACHAEMENIDS-CIV",
-            human=True,
-            starting_age="FEUDAL_AGE",
-            lock_civ=True,
-            population_cap=150,
-            color="BLUE",
-            food=550,
-            wood=550,
-            gold=350,
-            stone=200,
-            diplomacy={2: "ENEMY", 3: "NEUTRAL", 4: "NEUTRAL", 5: "NEUTRAL", 6: "ALLY"},
-        ),
-        PlayerSpec(
-            slot=2,
-            tribe_name="Astíages (Média)",
-            civilization="PERSIANS-CIV",
-            human=False,
-            starting_age="CASTLE_AGE",
-            lock_civ=True,
-            population_cap=130,
-            color="RED",
-            food=600,
-            wood=600,
-            gold=450,
-            stone=300,
-            diplomacy={1: "ENEMY", 3: "ALLY", 4: "NEUTRAL", 5: "ALLY", 6: "NEUTRAL"},
-        ),
-        PlayerSpec(
-            slot=3,
-            tribe_name="Hárpago (Nobreza Meda)",
-            civilization="ACHAEMENIDS-CIV",
-            human=False,
-            starting_age="FEUDAL_AGE",
-            lock_civ=True,
-            population_cap=100,
-            color="YELLOW",
-            diplomacy={1: "NEUTRAL", 2: "ALLY", 4: "NEUTRAL", 5: "NEUTRAL", 6: "NEUTRAL"},
-        ),
-        PlayerSpec(
-            slot=4,
-            tribe_name="Tribos Elamitas de Susiana",
-            civilization="SARACENS-CIV",
-            architecture_set="ACHAEMENIDS",
-            human=False,
-            starting_age="FEUDAL_AGE",
-            lock_civ=True,
-            population_cap=60,
-            color="AQUA",
-            diplomacy={1: "NEUTRAL", 2: "NEUTRAL", 3: "NEUTRAL", 5: "NEUTRAL", 6: "ALLY"},
-        ),
-        PlayerSpec(
-            slot=5,
-            tribe_name="Clãs dos Zagros",
-            civilization="PERSIANS-CIV",
-            human=False,
-            starting_age="FEUDAL_AGE",
-            lock_civ=True,
-            population_cap=60,
-            color="ORANGE",
-            diplomacy={1: "NEUTRAL", 2: "ALLY", 3: "NEUTRAL", 4: "NEUTRAL", 6: "NEUTRAL"},
-        ),
-        PlayerSpec(
-            slot=6,
-            tribe_name="Mercadores de Pasárgada",
-            civilization="ACHAEMENIDS-CIV",
-            human=False,
-            starting_age="FEUDAL_AGE",
-            lock_civ=True,
-            population_cap=60,
-            color="GREEN",
-            diplomacy={1: "ALLY", 2: "NEUTRAL", 3: "NEUTRAL", 4: "ALLY", 5: "NEUTRAL"},
-        ),
-    ]
+    signals: dict[str, int] = {"SIGNAL-ZAGROS-BREACHED": 1}
+    difficulty_matrix = scen_cfg["difficulty_matrix"]
+    max_ai_pop_cap = max(int(cfg["ai_pop_cap"]) for cfg in difficulty_matrix.values())
 
+    # Symmetric diplomacy matrix matching campaign_manifest.yaml diplomacy_with_p1
+    diplomacy_matrix: dict[int, dict[int, str]] = {
+        1: {2: "ENEMY", 3: "NEUTRAL", 4: "NEUTRAL", 5: "NEUTRAL", 6: "ALLY"},
+        2: {1: "ENEMY", 3: "ALLY", 4: "NEUTRAL", 5: "ALLY", 6: "NEUTRAL"},
+        3: {1: "NEUTRAL", 2: "ALLY", 4: "NEUTRAL", 5: "NEUTRAL", 6: "NEUTRAL"},
+        4: {1: "NEUTRAL", 2: "NEUTRAL", 3: "NEUTRAL", 5: "NEUTRAL", 6: "ALLY"},
+        5: {1: "NEUTRAL", 2: "ALLY", 3: "NEUTRAL", 4: "NEUTRAL", 6: "NEUTRAL"},
+        6: {1: "ALLY", 2: "NEUTRAL", 3: "NEUTRAL", 4: "ALLY", 5: "NEUTRAL"},
+    }
+    player_colors = {1: "BLUE", 2: "RED", 3: "YELLOW", 4: "AQUA", 5: "ORANGE", 6: "GREEN"}
+    player_pop_caps = {1: 150, 2: max_ai_pop_cap, 3: 100, 4: 60, 5: 60, 6: 60}
+    player_ages = {1: "FEUDAL_AGE", 2: "CASTLE_AGE", 3: "FEUDAL_AGE", 4: "FEUDAL_AGE", 5: "FEUDAL_AGE", 6: "FEUDAL_AGE"}
+    player_resources = {
+        1: (550, 550, 350, 200),
+        2: (600, 600, 450, 300),
+        3: (400, 400, 250, 150),
+        4: (400, 400, 250, 150),
+        5: (400, 400, 250, 150),
+        6: (400, 400, 250, 150),
+    }
+
+    players: list[PlayerSpec] = []
+    ai_scripts: dict[int, dict[str, str]] = {}
+    for mp in scen_cfg["players"]:
+        slot = int(mp["slot"])
+        is_human = mp.get("role") == "human"
+        ai_name: str | None = None
+        if not is_human:
+            if slot == 2:
+                ai_name = str(mp.get("ai_file") or "medes.per")
+                ai_scripts[slot] = {
+                    "name": ai_name,
+                    "per_text": generate_medes_per_script(
+                        "ciro_01_anshan",
+                        difficulty_matrix=difficulty_matrix,
+                        signals=signals,
+                    ),
+                }
+            else:
+                ai_name = str(mp.get("ai_file") or "immobile_tribe.per")
+                ai_scripts[slot] = {
+                    "name": ai_name,
+                    "per_text": generate_immobile_tribe_per(
+                        "ciro_01_anshan",
+                        tribe_label=str(mp["name"]),
+                    ),
+                }
+
+        food, wood, gold, stone = player_resources.get(slot, (400, 400, 250, 150))
+        players.append(
+            PlayerSpec(
+                slot=slot,
+                tribe_name=str(mp["name"]),
+                civilization=str(mp["civilization"]),
+                architecture_set=mp.get("architecture_set"),
+                human=is_human,
+                starting_age=player_ages[slot],
+                lock_civ=True,
+                population_cap=player_pop_caps[slot],
+                color=player_colors[slot],
+                food=food,
+                wood=wood,
+                gold=gold,
+                stone=stone,
+                diplomacy=diplomacy_matrix[slot],
+                ai_file=ai_name,
+            )
+        )
+
+    # Consume buildings, walls, gates, and landmark structures directly from SettlementPlan
     units: list[UnitPlacement] = []
+    present_tags: set[str] = set()
+    for su in settlement_plan.units:
+        tag = su.get("tag")
+        if tag:
+            present_tags.add(str(tag))
+        units.append(
+            UnitPlacement(
+                player=int(su["player"]),
+                unit_const=int(su["unit_const"]),
+                x=float(su["x"]),
+                y=float(su["y"]),
+                rotation=float(su.get("rotation", 0.0)),
+                tag=str(tag) if tag else None,
+            )
+        )
 
-    # P1: Anshan
-    p1 = pads[1]
-    units.extend([
-        UnitPlacement(1, B_TOWN_CENTER, p1.cx + 0.5, p1.cy + 0.5, tag="anshan_tc"),
-        UnitPlacement(1, B_BARRACKS, p1.cx + 4.5, p1.cy - 2.5),
-        UnitPlacement(1, B_ARCHERY_RANGE, p1.cx - 4.5, p1.cy - 2.5),
-        UnitPlacement(1, B_STABLE, p1.cx + 4.5, p1.cy + 3.5),
-        UnitPlacement(1, B_MILL, p1.cx - 4.5, p1.cy + 3.5),
-        UnitPlacement(1, B_HOUSE, p1.cx - 6.5, p1.cy + 0.5),
-        UnitPlacement(1, B_HOUSE, p1.cx - 6.5, p1.cy + 2.5),
-        UnitPlacement(1, B_HOUSE, p1.cx + 6.5, p1.cy + 0.5),
-        UnitPlacement(1, B_HOUSE, p1.cx + 6.5, p1.cy + 2.5),
-        UnitPlacement(1, U_DARIUS_HERO, p1.cx + 0.5, p1.cy - 3.5, tag="ciro_ii_hero"),
-    ])
-    for i in range(4):
-        units.append(UnitPlacement(1, U_IMMORTAL_MELEE, p1.cx - 1.5 + i, p1.cy - 4.5))
-    for i in range(6):
-        units.append(UnitPlacement(1, U_SPARABARA, p1.cx - 2.5 + i, p1.cy - 5.5))
-    for i in range(6):
-        units.append(UnitPlacement(1, U_VILLAGER_MALE, p1.cx - 2.5 + i, p1.cy + 3.5))
-    for i in range(2):
-        units.append(UnitPlacement(1, U_SCOUT_CAVALRY, p1.cx + 2.5 + i, p1.cy - 4.5))
+    # Guarantee required objective landmark tags exist (zero-overlap fallback if custom plan omitted)
+    pad_by_id = {p.pad_id: p for p in skeleton.pads}
+    fallback_landmarks = (
+        ("anshan_tc", "anshan", 1, B_TOWN_CENTER),
+        ("ecbatana_castle", "ecbatana", 2, B_CASTLE),
+        ("zagros_pass_tower", "zagros_clans", 2, B_WATCH_TOWER),
+    )
+    for tag_name, pad_id, owner_slot, uconst in fallback_landmarks:
+        if tag_name not in present_tags and pad_id in pad_by_id:
+            pad_obj = pad_by_id[pad_id]
+            pos = occupancy.find_free_footprint(uconst, pad_obj.cx, pad_obj.cy, max_radius=12)
+            if pos is None:
+                raise RuntimeError(f"Could not place landmark {tag_name!r} without collision")
+            occupancy.place(uconst, pos[0], pos[1], owner=owner_slot, tag=tag_name)
+            units.append(UnitPlacement(owner_slot, uconst, pos[0], pos[1], tag=tag_name))
+            present_tags.add(tag_name)
 
-    # P2: Ecbatana + Zagros pass tower
-    p2 = pads[2]
-    units.extend([
-        UnitPlacement(2, B_CASTLE, p2.cx + 0.5, p2.cy + 0.5, tag="ecbatana_castle"),
-        UnitPlacement(2, B_TOWN_CENTER, p2.cx - 5.5, p2.cy + 1.5),
-        UnitPlacement(2, B_BARRACKS, p2.cx + 5.5, p2.cy - 2.5),
-        UnitPlacement(2, B_STABLE, p2.cx + 5.5, p2.cy + 3.5),
-        UnitPlacement(2, B_WATCH_TOWER, p2.cx - 6.5, p2.cy - 4.5),
-        UnitPlacement(2, B_WATCH_TOWER, p2.cx + 6.5, p2.cy - 4.5),
-        UnitPlacement(2, B_WATCH_TOWER, p2.cx - 6.5, p2.cy + 5.5),
-        UnitPlacement(2, B_WATCH_TOWER, p2.cx + 6.5, p2.cy + 5.5),
-        UnitPlacement(2, B_HOUSE, p2.cx - 2.5, p2.cy + 5.5),
-        UnitPlacement(2, B_HOUSE, p2.cx + 0.5, p2.cy + 5.5),
-        UnitPlacement(2, B_HOUSE, p2.cx + 3.5, p2.cy + 5.5),
-        UnitPlacement(2, B_WATCH_TOWER, pads[5].cx - 3.5, pads[5].cy - 2.5, tag="zagros_pass_tower"),
-    ])
-    for i in range(4):
-        units.append(UnitPlacement(2, U_KNIGHT, p2.cx - 2.5 + i, p2.cy - 3.5))
-        units.append(UnitPlacement(2, U_CAVALRY_ARCHER, p2.cx - 2.5 + i, p2.cy - 4.5))
-        units.append(UnitPlacement(2, U_SPEARMAN, p2.cx - 2.5 + i, p2.cy + 3.5))
+    # Place mobile units safely on FREE/NON_COLLIDING walkable tiles via OccupancyGrid
+    used_mobile_tiles: set[tuple[int, int]] = set()
 
-    # P3: Harpago
-    p3 = pads[3]
-    units.extend([
-        UnitPlacement(3, B_TOWN_CENTER, p3.cx + 0.5, p3.cy + 0.5),
-        UnitPlacement(3, B_STABLE, p3.cx + 4.5, p3.cy + 1.5),
-        UnitPlacement(3, B_HOUSE, p3.cx - 4.5, p3.cy + 2.5),
-        UnitPlacement(3, B_HOUSE, p3.cx - 4.5, p3.cy - 2.5),
-    ])
-    for i in range(4):
-        units.append(UnitPlacement(3, U_IMMORTAL_MELEE, p3.cx - 1.5 + i, p3.cy - 3.5))
-        units.append(UnitPlacement(3, U_CAVALRY_ARCHER, p3.cx - 1.5 + i, p3.cy + 3.5))
+    def _spawn_mobile(
+        pad_id: str,
+        player: int,
+        unit_const: int,
+        count: int = 1,
+        *,
+        tag: str | None = None,
+    ) -> None:
+        entry = settlement_plan.interior_entries.get(pad_id)
+        if entry is None:
+            pad_obj = pad_by_id[pad_id]
+            entry = (pad_obj.cx, pad_obj.cy)
+        for idx in range(count):
+            tx, ty = _find_walkable_mobile_tile(
+                occupancy,
+                entry[0],
+                entry[1],
+                used_mobile_tiles,
+                max_radius=14,
+            )
+            used_mobile_tiles.add((tx, ty))
+            units.append(
+                UnitPlacement(
+                    player=player,
+                    unit_const=unit_const,
+                    x=float(tx) + 0.5,
+                    y=float(ty) + 0.5,
+                    tag=tag if idx == 0 else None,
+                )
+            )
 
-    # P4: Susiana (Elam) with ACHAEMENIDS architecture_set
-    p4 = pads[4]
-    units.extend([
-        UnitPlacement(4, B_TOWN_CENTER, p4.cx + 0.5, p4.cy + 0.5),
-        UnitPlacement(4, B_MARKET, p4.cx + 4.5, p4.cy - 1.5),
-        UnitPlacement(4, B_MONASTERY, p4.cx - 4.5, p4.cy - 1.5),
-        UnitPlacement(4, B_HOUSE, p4.cx - 3.5, p4.cy + 3.5),
-        UnitPlacement(4, B_HOUSE, p4.cx + 3.5, p4.cy + 3.5),
-    ])
-    for i in range(4):
-        units.append(UnitPlacement(4, U_ARCHER, p4.cx - 1.5 + i, p4.cy - 3.5))
+    # P1: Anshan hero, guards, and villagers
+    _spawn_mobile("anshan", 1, U_DARIUS_HERO, 1, tag="ciro_ii_hero")
+    _spawn_mobile("anshan", 1, U_IMMORTAL_MELEE, 4)
+    _spawn_mobile("anshan", 1, U_SPARABARA, 6)
+    _spawn_mobile("anshan", 1, U_VILLAGER_MALE, 6)
+    _spawn_mobile("anshan", 1, U_SCOUT_CAVALRY, 2)
 
-    # P5: Zagros Clans
-    p5 = pads[5]
-    units.extend([
-        UnitPlacement(5, B_BARRACKS, p5.cx + 0.5, p5.cy + 0.5),
-        UnitPlacement(5, B_WATCH_TOWER, p5.cx + 3.5, p5.cy + 2.5),
-        UnitPlacement(5, B_HOUSE, p5.cx - 3.5, p5.cy + 2.5),
-        UnitPlacement(5, B_HOUSE, p5.cx - 3.5, p5.cy - 2.5),
-    ])
-    for i in range(4):
-        units.append(UnitPlacement(5, U_SKIRMISHER, p5.cx - 1.5 + i, p5.cy - 3.5))
-        units.append(UnitPlacement(5, U_SPEARMAN, p5.cx - 1.5 + i, p5.cy + 3.5))
+    # P2: Ecbatana garrison
+    _spawn_mobile("ecbatana", 2, U_KNIGHT, 4)
+    _spawn_mobile("ecbatana", 2, U_CAVALRY_ARCHER, 4)
+    _spawn_mobile("ecbatana", 2, U_SPEARMAN, 4)
 
-    # P6: Pasargadae Merchants
-    p6 = pads[6]
-    units.extend([
-        UnitPlacement(6, B_TOWN_CENTER, p6.cx + 0.5, p6.cy + 0.5),
-        UnitPlacement(6, B_MARKET, p6.cx + 4.5, p6.cy + 0.5),
-        UnitPlacement(6, B_HOUSE, p6.cx - 4.5, p6.cy + 2.5),
-        UnitPlacement(6, B_HOUSE, p6.cx - 4.5, p6.cy - 2.5),
-    ])
-    for i in range(4):
-        units.append(UnitPlacement(6, U_VILLAGER_MALE, p6.cx - 1.5 + i, p6.cy + 3.5))
+    # P3: Harpago vanguard
+    _spawn_mobile("harpago", 3, U_IMMORTAL_MELEE, 4)
+    _spawn_mobile("harpago", 3, U_CAVALRY_ARCHER, 4)
+
+    # P4: Susiana defenders
+    _spawn_mobile("susiana", 4, U_ARCHER, 4)
+
+    # P5: Zagros clans
+    _spawn_mobile("zagros_clans", 5, U_SKIRMISHER, 4)
+    _spawn_mobile("zagros_clans", 5, U_SPEARMAN, 4)
+
+    # P6: Pasargadae villagers
+    _spawn_mobile("pasargadae", 6, U_VILLAGER_MALE, 4)
 
     triggers = [
         TriggerSpec(
@@ -242,7 +282,15 @@ def build_ciro_01_ir(
             conditions=[{"kind": "timer", "params": {"timer": 3}}],
             effects=[
                 {"kind": "change_object_name", "params": {"unit_tag": "ciro_ii_hero", "message": "Ciro II"}},
-                {"kind": "display_instructions", "params": {"object_list_unit_id": U_DARIUS_HERO, "source_player": 1, "display_time": 14, "message": "Ciro II: Reuna os persas em Anshan, tome os passos dos Zagros e conquiste Ecbatana."}},
+                {
+                    "kind": "display_instructions",
+                    "params": {
+                        "object_list_unit_id": U_DARIUS_HERO,
+                        "source_player": 1,
+                        "display_time": 14,
+                        "message": "Ciro II: Reuna os persas em Anshan, tome os passos dos Zagros e conquiste Ecbatana.",
+                    },
+                },
                 {"kind": "activate_trigger", "params": {"activate_trigger_name": "02_Passos_dos_Zagros"}},
             ],
         ),
@@ -252,7 +300,15 @@ def build_ciro_01_ir(
             conditions=[{"kind": "destroy_object", "params": {"unit_tag": "zagros_pass_tower"}}],
             effects=[
                 {"kind": "tribute", "params": {"source_player": 0, "target_player": 1, "attribute": "GOLD_STORAGE", "quantity": 400}},
-                {"kind": "display_instructions", "params": {"object_list_unit_id": U_DARIUS_HERO, "source_player": 1, "display_time": 12, "message": "Passos dos Zagros abertos! Hárpago prepara a deserção para o lado persa."}},
+                {
+                    "kind": "display_instructions",
+                    "params": {
+                        "object_list_unit_id": U_DARIUS_HERO,
+                        "source_player": 1,
+                        "display_time": 12,
+                        "message": "Passos dos Zagros abertos! Hárpago prepara a deserção para o lado persa.",
+                    },
+                },
                 {"kind": "activate_trigger", "params": {"activate_trigger_name": "03_Desercao_Harpago"}},
             ],
         ),
@@ -264,7 +320,17 @@ def build_ciro_01_ir(
                 {"kind": "change_diplomacy", "params": {"source_player": 3, "target_player": 1, "diplomacy": "ALLY"}},
                 {"kind": "change_diplomacy", "params": {"source_player": 1, "target_player": 3, "diplomacy": "ALLY"}},
                 {"kind": "change_diplomacy", "params": {"source_player": 3, "target_player": 2, "diplomacy": "ENEMY"}},
-                {"kind": "display_instructions", "params": {"object_list_unit_id": U_DARIUS_HERO, "source_player": 1, "display_time": 12, "message": "Hárpago e a nobreza meda desertaram! Marche agora sobre Ecbatana."}},
+                {"kind": "change_diplomacy", "params": {"source_player": 2, "target_player": 3, "diplomacy": "ENEMY"}},
+                {"kind": "ai_script_goal", "params": {"signal_name": "SIGNAL-ZAGROS-BREACHED"}},
+                {
+                    "kind": "display_instructions",
+                    "params": {
+                        "object_list_unit_id": U_DARIUS_HERO,
+                        "source_player": 1,
+                        "display_time": 12,
+                        "message": "Hárpago e a nobreza meda desertaram! Marche agora sobre Ecbatana.",
+                    },
+                },
             ],
         ),
         TriggerSpec(
@@ -327,6 +393,8 @@ def build_ciro_01_ir(
         "loss": mc["failure_condition"],
     }
 
+    manifest_seeds = dict((base_map_result.get("manifest") or {}).get("seeds") or {})
+
     return ScenarioIR(
         scenario_id="ciro_01_anshan",
         width=skeleton.width,
@@ -339,4 +407,11 @@ def build_ciro_01_ir(
         protected_tags=["ciro_ii_hero", "anshan_tc"],
         messages=messages,
         xs_script=xs_script,
+        signals=signals,
+        ai_scripts=ai_scripts,
+        seeds=manifest_seeds,
+        map_spec=map_spec,
+        campaign_manifest=full_manifest,
+        map_spec_path=str(_map_spec_path()),
+        campaign_manifest_path=str(_campaign_manifest_path()),
     )
